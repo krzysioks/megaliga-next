@@ -110,7 +110,7 @@ export const SITE_NAVIGATION = [
 ] as const;
 
 export const SITE_ICONS = {
-    logo: '/logo_v5_www_2.svg',
+    logo: '/logo_v5_www_2.png',
     dashboard: '/team_dashboard_24dp_FFE70C_FILL0_wght400_GRAD0_opsz24.svg',
     account: '/account_circle_24dp_FFE70C_FILL0_wght400_GRAD0_opsz24.svg',
     menu: '/menu_24dp_FFE70C_FILL0_wght400_GRAD0_opsz24.svg',
