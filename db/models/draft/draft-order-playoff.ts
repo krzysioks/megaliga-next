@@ -2,7 +2,7 @@ import { model, Model, Schema, Types } from 'mongoose';
 import { z } from 'zod';
 
 import { objectIdSchema } from '@/db/models/schema.types';
-import { UserType } from '@/db/models/user';
+import UserModel, { UserType } from '@/db/models/user';
 
 //DraftOrderPlayoff is representation of megaliga_playoff_draft_order of old megaliga database. Will be used to render playoff draft order in Trybuna view
 
@@ -57,6 +57,7 @@ draftOrderPlayoffSchema.static('getDraftOrder', async function getDraftOrder() {
             .sort({ draftOrder: 1 })
             .populate({
                 path: 'userId',
+                model: UserModel,
                 select: 'teamName'
             })
             .exec();

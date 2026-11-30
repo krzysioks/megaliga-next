@@ -1293,8 +1293,11 @@ scoreDetailsPlayoffSchema.static(
                     }
                 );
             }
-            currentSeason.set(`isScoreCalculatdedPlayoff.${roundNumber}`, true);
-            await currentSeason.save();
+            await SeasonOpsModel.setRoundScoreCalculationDate(
+                currentSeason._id,
+                roundNumber,
+                'playoff'
+            );
         } catch (error) {
             console.error('Error calculating playoff round scores:', error);
             throw error;

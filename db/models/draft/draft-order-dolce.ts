@@ -2,7 +2,7 @@ import { HydratedDocument, model, Model, Schema, Types } from 'mongoose';
 import { z } from 'zod';
 
 import { objectIdSchema } from '@/db/models/schema.types';
-import { UserType } from '@/db/models/user';
+import UserModel, { UserType } from '@/db/models/user';
 
 //DraftOrderDolce is representation of megaliga_season_draft_order_dolce of old megaliga database. Will be used to render draft order in Trybuna view for Dolce group
 
@@ -66,6 +66,7 @@ draftOrderDolceSchema.static('getDraftOrder', async function getDraftOrder() {
             .sort({ draftOrder: 1 })
             .populate({
                 path: 'userId',
+                model: UserModel,
                 select: 'teamName'
             })
             .exec();

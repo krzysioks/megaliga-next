@@ -5,26 +5,22 @@ import type { ConnectType } from '@/db/db.types';
 import mongoose from 'mongoose';
 
 export class DBClient {
-    constructor() {}
-
-    public async connect(): ConnectType {
-        // Return existing connection if available
-        if (globalThis.MONGOOSE_CLIENT) {
-            console.debug('[DB-client] Connection already exists');
-            return globalThis.MONGOOSE_CLIENT;
+    public connect(): ConnectType {
+        if (globalThis.MONGOOSE_CONNECTION_PROMISE) {
+            return globalThis.MONGOOSE_CONNECTION_PROMISE;
         }
 
-        try {
-            // Connect to MongoDB
-            globalThis.MONGOOSE_CLIENT = await mongoose.connect(
-                this.getMongoUri()
-            );
-
-            console.debug('[DB-client] Connected to MongoDB');
-        } catch (error) {
-            console.error('MongoDB connection error:', error);
-            mongoose.connection.close();
+        if (mongoose.connection.readyState === mongoose.STATES.connected) {
+            return Promise.resolve(mongoose);
         }
+
+        globalThis.MONGOOSE_CONNECTION_PROMISE = Promise.resolve()
+            .then(() => mongoose.connect(this.getMongoUri()))
+            .finally(() => {
+                globalThis.MONGOOSE_CONNECTION_PROMISE = undefined;
+            });
+
+        return globalThis.MONGOOSE_CONNECTION_PROMISE;
     }
 
     private getMongoUri(): string {

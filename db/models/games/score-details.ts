@@ -1269,8 +1269,11 @@ scoreDetailsSchema.static(
                     }
                 );
             }
-            currentSeason.set(`isScoreCalculatded.${roundNumber}`, true);
-            await currentSeason.save();
+            await SeasonOpsModel.setRoundScoreCalculationDate(
+                currentSeason._id,
+                roundNumber,
+                'regularSeason'
+            );
         } catch (error) {
             console.error('Error calculating round scores:', error);
             throw error;

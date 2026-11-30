@@ -20,7 +20,7 @@ import mongoose from 'mongoose';
 
 import { SetPlayEnumType } from '@/db/models/schema.types';
 
-export type ConnectType = Promise<void | typeof mongoose>;
+export type ConnectType = Promise<typeof mongoose>;
 
 export type MatchPairType = [userOneId: string, userTwoId: string];
 

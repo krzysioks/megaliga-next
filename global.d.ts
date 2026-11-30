@@ -1,8 +1,8 @@
-import mongoose from 'mongoose';
+import type { ConnectType } from '@/db/db.types';
 /* eslint-disable no-var */
 declare global {
     namespace globalThis {
-        var MONGOOSE_CLIENT: typeof mongoose | null;
+        var MONGOOSE_CONNECTION_PROMISE: ConnectType | undefined;
     }
     namespace NodeJS {
         interface ProcessEnv {

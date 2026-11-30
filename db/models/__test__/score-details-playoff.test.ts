@@ -2330,7 +2330,7 @@ describe('Test ScoreDetailsPlayoffModel methods and static functions', () => {
             }
         );
         test.each(['score details', 'schedule'])(
-            'Should propagate a %s write failure without marking the playoff round calculated',
+            'Should leave the playoff round unpublished when a %s write fails',
             async kind => {
                 await createPlayoffRound();
                 const season = await SeasonOpsModel.create({
@@ -2354,17 +2354,22 @@ describe('Test ScoreDetailsPlayoffModel methods and static functions', () => {
                     await expect(
                         ScoreDetailsPlayoffModel.calculateScoresByRound(1)
                     ).rejects.toThrow('Write failed');
-                    expect(
-                        (await SeasonOpsModel.findById(season._id).exec())
-                            ?.isScoreCalculatdedPlayoff[1]
-                    ).toBe(false);
+                    const failedSeason = await SeasonOpsModel.findById(
+                        season._id
+                    )
+                        .lean()
+                        .exec();
+                    expect(failedSeason?.isScoreCalculatdedPlayoff[1]).toBe(
+                        false
+                    );
+                    expect(failedSeason?.firstPublishedAt).toBeUndefined();
                 } finally {
                     write.mockRestore();
                 }
             }
         );
-        test.each([1, 4])(
-            'Should calculate both playoff matches in round %i and replace both teams calculation details after a score correction',
+        test.each([1, 4] as const)(
+            'Should publish playoff round %i and preserve its first timestamp when updating calculation details after a correction',
             async roundNumber => {
                 const fixture = await createPlayoffRound(roundNumber);
                 const otherRound = roundNumber === 1 ? 4 : 1;
@@ -2556,7 +2561,12 @@ describe('Test ScoreDetailsPlayoffModel methods and static functions', () => {
                 });
                 const calculatedSeason = await SeasonOpsModel.findById(
                     season._id
-                ).exec();
+                )
+                    .lean()
+                    .exec();
+                const firstPublication =
+                    calculatedSeason?.firstPublishedAt?.playoff?.[roundNumber];
+                expect(firstPublication).toBeInstanceOf(Date);
                 expect(calculatedSeason?.isScoreCalculatdedPlayoff).toEqual({
                     1: roundNumber === 1,
                     2: true,
@@ -2607,6 +2617,10 @@ describe('Test ScoreDetailsPlayoffModel methods and static functions', () => {
                         fixture.schedules[0]._id.toString(),
                         roundNumber
                     );
+                expect(
+                    (await SeasonOpsModel.findById(season._id).lean().exec())
+                        ?.firstPublishedAt?.playoff?.[roundNumber]
+                ).toEqual(firstPublication);
                 const corrected = await ScoreDetailsPlayoffModel.findById(
                     fixture.documents[0]._id
                 );

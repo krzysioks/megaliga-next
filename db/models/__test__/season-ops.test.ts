@@ -313,6 +313,112 @@ describe('Test SeasonOpsModel methods and static functions', () => {
         );
     });
 
+    describe('setRoundScoreCalculationDate', () => {
+        test.each([
+            ['playIn', 1, 'Invalid stage: playIn'],
+            [
+                'regularSeason',
+                1.5,
+                'Invalid roundNumber: 1.5. Must be a whole number between 1 and 14'
+            ],
+            [
+                'playoff',
+                5,
+                'Invalid roundNumber: 5. Must be a whole number between 1 and 4'
+            ]
+        ] as const)(
+            'Should reject %s round %s with invalid publication inputs',
+            async (stage, round, expectedError) => {
+                await expect(
+                    SeasonOpsModel.setRoundScoreCalculationDate(
+                        new mongoose.Types.ObjectId(),
+                        round,
+                        stage
+                    )
+                ).rejects.toThrow(expectedError);
+            }
+        );
+
+        test('Should throw when the season no longer exists', async () => {
+            const seasonId = new mongoose.Types.ObjectId();
+
+            await expect(
+                SeasonOpsModel.setRoundScoreCalculationDate(
+                    seasonId,
+                    2,
+                    'regularSeason'
+                )
+            ).rejects.toThrow(`Season document not found for id: ${seasonId}`);
+        });
+
+        test('Should publish concurrent rounds in both stages and keep the first timestamp after a correction', async () => {
+            const season = await SeasonOpsModel.create(
+                createSeasonData('2025', { isCurrentSeason: true })
+            );
+            expect(
+                (await SeasonOpsModel.findById(season._id).lean().exec())
+                    ?.firstPublishedAt
+            ).toBeUndefined();
+
+            await SeasonOpsModel.setRoundScoreCalculationDate(
+                season._id,
+                8,
+                'regularSeason'
+            );
+            const firstPublication = (
+                await SeasonOpsModel.findById(season._id).lean().exec()
+            )?.firstPublishedAt?.regularSeason?.[8];
+            expect(firstPublication).toBeInstanceOf(Date);
+
+            await SeasonOpsModel.invalidateScoreCalculationByRound(
+                8,
+                'regularSeason'
+            );
+            const correctedSeason = await SeasonOpsModel.findById(season._id)
+                .lean()
+                .exec();
+            expect(correctedSeason?.isScoreCalculatded[8]).toBe(false);
+            expect(
+                correctedSeason?.firstPublishedAt?.regularSeason?.[8]
+            ).toEqual(firstPublication);
+
+            await Promise.all([
+                SeasonOpsModel.setRoundScoreCalculationDate(
+                    season._id,
+                    3,
+                    'regularSeason'
+                ),
+                SeasonOpsModel.setRoundScoreCalculationDate(
+                    season._id,
+                    8,
+                    'regularSeason'
+                ),
+                SeasonOpsModel.setRoundScoreCalculationDate(
+                    season._id,
+                    4,
+                    'playoff'
+                )
+            ]);
+
+            const publishedSeason = await SeasonOpsModel.findById(season._id)
+                .lean()
+                .exec();
+            expect(publishedSeason?.isScoreCalculatded).toMatchObject({
+                3: true,
+                4: false,
+                8: true
+            });
+            expect(publishedSeason?.isScoreCalculatdedPlayoff).toMatchObject({
+                3: false,
+                4: true
+            });
+            expect(publishedSeason?.firstPublishedAt).toEqual({
+                regularSeason: { 3: expect.any(Date), 8: firstPublication },
+                playoff: { 4: expect.any(Date) }
+            });
+        });
+    });
+
     describe('getScoreCalculationStatusByRound', () => {
         test('Should throw error if roundNumber not in range 1 - 14 for regularSeason stage', async () => {
             await expect(

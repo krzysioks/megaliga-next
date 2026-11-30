@@ -6,7 +6,7 @@ import HistoryTeamModel, {
     HistoryTeamType
 } from '@/db/models/history/history-team';
 import { objectIdSchema } from '@/db/models/schema.types';
-import { SeasonOpsType } from '@/db/models/season-ops';
+import SeasonOpsModel, { SeasonOpsType } from '@/db/models/season-ops';
 
 //HistoryChampion is representation of megaliga_history_champion of old megaliga database. It is used to show Hall of Fame section in Trybuna view
 
@@ -57,6 +57,7 @@ historyChampionSchema.static(
             const documents: PopulatedFindType[] = await this.find()
                 .populate<PopulatedFindType>({
                     path: 'season',
+                    model: SeasonOpsModel,
                     select: 'name'
                 })
                 .populate<PopulatedFindType>({

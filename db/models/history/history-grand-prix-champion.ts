@@ -1,9 +1,11 @@
 import { HydratedDocument, model, Model, Schema, Types } from 'mongoose';
 import { z } from 'zod';
 
-import { HistoryTeamType } from '@/db/models/history/history-team';
+import HistoryTeamModel, {
+    HistoryTeamType
+} from '@/db/models/history/history-team';
 import { objectIdSchema } from '@/db/models/schema.types';
-import { SeasonOpsType } from '@/db/models/season-ops';
+import SeasonOpsModel, { SeasonOpsType } from '@/db/models/season-ops';
 
 //HistoryGrandPrixChampion is representation of megaliga_grandprix_champion_history of old megaliga database. It is used to show Hall of Grand Prix Fame section in Trybuna view
 
@@ -55,10 +57,12 @@ historyGrandPrixChampionSchema.static(
             const documents: PopulatedFindType[] = await this.find()
                 .populate<PopulatedFindType>({
                     path: 'season',
+                    model: SeasonOpsModel,
                     select: 'name'
                 })
                 .populate<PopulatedFindType>({
                     path: 'teamId',
+                    model: HistoryTeamModel,
                     select: 'coachName'
                 })
                 .exec();

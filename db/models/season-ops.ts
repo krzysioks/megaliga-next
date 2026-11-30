@@ -42,7 +42,39 @@ export const seasonOpsZodSchema = z.object({
         2: booleanDefaultFalseSchema,
         3: booleanDefaultFalseSchema,
         4: booleanDefaultFalseSchema
-    })
+    }),
+    firstPublishedAt: z
+        .object({
+            regularSeason: z
+                .object({
+                    1: z.date(),
+                    2: z.date(),
+                    3: z.date(),
+                    4: z.date(),
+                    5: z.date(),
+                    6: z.date(),
+                    7: z.date(),
+                    8: z.date(),
+                    9: z.date(),
+                    10: z.date(),
+                    11: z.date(),
+                    12: z.date(),
+                    13: z.date(),
+                    14: z.date()
+                })
+                .partial()
+                .optional(),
+            playoff: z
+                .object({
+                    1: z.date(),
+                    2: z.date(),
+                    3: z.date(),
+                    4: z.date()
+                })
+                .partial()
+                .optional()
+        })
+        .optional()
 });
 
 export type SeasonOpsType = z.infer<typeof seasonOpsZodSchema>;
@@ -70,6 +102,11 @@ interface SeasonOpsModelType extends Model<
         stage: z.infer<typeof stageEnumSchema>
     ) => Promise<boolean>;
     invalidateScoreCalculationByRound: (
+        roundNumber: number,
+        stage: z.infer<typeof stageEnumSchema>
+    ) => Promise<void>;
+    setRoundScoreCalculationDate: (
+        seasonId: Types.ObjectId,
         roundNumber: number,
         stage: z.infer<typeof stageEnumSchema>
     ) => Promise<void>;
@@ -105,6 +142,30 @@ const seasonOpsSchema = new Schema<
         2: { type: Boolean, default: false },
         3: { type: Boolean, default: false },
         4: { type: Boolean, default: false }
+    },
+    firstPublishedAt: {
+        regularSeason: {
+            1: Date,
+            2: Date,
+            3: Date,
+            4: Date,
+            5: Date,
+            6: Date,
+            7: Date,
+            8: Date,
+            9: Date,
+            10: Date,
+            11: Date,
+            12: Date,
+            13: Date,
+            14: Date
+        },
+        playoff: {
+            1: Date,
+            2: Date,
+            3: Date,
+            4: Date
+        }
     }
 });
 
@@ -291,6 +352,66 @@ seasonOpsSchema.static(
                 'Error invalidating score calculation status:',
                 error
             );
+            throw error;
+        }
+    }
+);
+
+seasonOpsSchema.static(
+    'setRoundScoreCalculationDate',
+    async function setRoundScoreCalculationDate(
+        seasonId: Types.ObjectId,
+        roundNumber: number,
+        stage: z.infer<typeof stageEnumSchema>
+    ) {
+        try {
+            if (stage !== 'regularSeason' && stage !== 'playoff') {
+                throw new Error(`Invalid stage: ${stage}`);
+            }
+
+            const isRegularSeason = stage === 'regularSeason';
+            const minimum = isRegularSeason
+                ? MIN_REGULAR_SEASON_ROUND
+                : MIN_PLAYOFF_ROUND;
+            const maximum = isRegularSeason
+                ? MAX_REGULAR_SEASON_ROUND
+                : MAX_PLAYOFF_ROUND;
+            if (
+                !Number.isInteger(roundNumber) ||
+                roundNumber < minimum ||
+                roundNumber > maximum
+            ) {
+                throw new Error(
+                    `Invalid roundNumber: ${roundNumber}. Must be a whole number between ${minimum} and ${maximum}`
+                );
+            }
+
+            const calculationField = isRegularSeason
+                ? 'isScoreCalculatded'
+                : 'isScoreCalculatdedPlayoff';
+            const publicationPath = `firstPublishedAt.${stage}.${roundNumber}`;
+            const result = await this.updateOne(
+                { _id: seasonId },
+                [
+                    {
+                        $set: {
+                            [`${calculationField}.${roundNumber}`]: true,
+                            [publicationPath]: {
+                                $ifNull: [`$${publicationPath}`, '$$NOW']
+                            }
+                        }
+                    }
+                ],
+                { updatePipeline: true }
+            ).exec();
+
+            if (result.matchedCount === 0) {
+                throw new Error(
+                    `Season document not found for id: ${seasonId}`
+                );
+            }
+        } catch (error) {
+            console.error('Error marking round scores calculated:', error);
             throw error;
         }
     }

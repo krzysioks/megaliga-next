@@ -1982,7 +1982,7 @@ describe('Test ScoreDetailsModel methods and static functions', () => {
             ).toBe(99);
         });
 
-        test('Should keep the round uncalculated when saving a match fails', async () => {
+        test('Should leave the round unpublished when a schedule write fails', async () => {
             await createRound();
             const season = await SeasonOpsModel.create({
                 name: '2026',
@@ -1998,10 +1998,11 @@ describe('Test ScoreDetailsModel methods and static functions', () => {
                 await expect(
                     ScoreDetailsModel.calculateScoresByRound(2)
                 ).rejects.toThrow('Schedule write failed');
-                expect(
-                    (await SeasonOpsModel.findById(season._id).exec())
-                        ?.isScoreCalculatded[2]
-                ).toBe(false);
+                const failedSeason = await SeasonOpsModel.findById(season._id)
+                    .lean()
+                    .exec();
+                expect(failedSeason?.isScoreCalculatded[2]).toBe(false);
+                expect(failedSeason?.firstPublishedAt).toBeUndefined();
             } finally {
                 update.mockRestore();
             }
@@ -2074,7 +2075,7 @@ describe('Test ScoreDetailsModel methods and static functions', () => {
             ).toBe(4);
         });
 
-        test('Should replace both teams calculation details after a heat correction without changing other rounds', async () => {
+        test('Should publish the round and preserve its first timestamp when updating calculation details after a heat correction', async () => {
             const fixture = await createRound();
             await ScoreDetailsModel.updateOne(
                 { _id: fixture.documents[5]._id },
@@ -2179,10 +2180,13 @@ describe('Test ScoreDetailsModel methods and static functions', () => {
                 (await ScheduleModel.findById(fixture.schedules[0]._id))
                     ?.userOneScore
             ).toBe(0);
-            expect(
-                (await SeasonOpsModel.findById(season._id).exec())
-                    ?.isScoreCalculatded[2]
-            ).toBe(true);
+            const publishedSeason = await SeasonOpsModel.findById(season._id)
+                .lean()
+                .exec();
+            const firstPublication =
+                publishedSeason?.firstPublishedAt?.regularSeason?.[2];
+            expect(publishedSeason?.isScoreCalculatded[2]).toBe(true);
+            expect(firstPublication).toBeInstanceOf(Date);
             const before =
                 await ScoreDetailsModel.getScoreDetailsByScheduleAndRoundId(
                     fixture.schedules[0]._id.toString(),
@@ -2224,6 +2228,10 @@ describe('Test ScoreDetailsModel methods and static functions', () => {
             ).toBe(false);
             await ScoreDetailsModel.calculateScoresByRound(2);
             saved = await ScoreDetailsModel.findById(fixture.documents[0]._id);
+            expect(
+                (await SeasonOpsModel.findById(season._id).lean().exec())
+                    ?.firstPublishedAt?.regularSeason?.[2]
+            ).toEqual(firstPublication);
             expect(
                 saved?.toObject({ flattenObjectIds: true }).teamOne
                     .calculationDetails
