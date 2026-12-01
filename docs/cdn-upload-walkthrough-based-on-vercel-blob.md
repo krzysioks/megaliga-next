@@ -48,30 +48,28 @@ export async function POST(request: Request): Promise<NextResponse> {
 
 import { upload } from '@vercel/blob/client';
 
-// on file input change/submit:
-const blob = await upload(file.name, file, {
+// Use a URL-safe pathname generated for this image.
+const blob = await upload(pathname, file, {
   access: 'public',
   handleUploadUrl: '/api/logo/upload'
 });
-// blob.url -> save this in UserModel via updateUser({ logoUrl: blob.url })
+// Pass the Blob pathname to the server action that saves the image.
 ```
 
-## 6. Allow the image host in Next.js
+## 6. Serve images on the app's origin
 
-Since `logoUrl` gets rendered via `next/image`, add the Blob store's hostname to `next.config.ts`:
+Set `BLOB_STORE_ID` in the Next.js environment. The shared `/media/` rewrite
+serves images from that public store, preserving the Blob pathname and any
+folders. Use the same route for team logos, CMS images, and other public images.
+Generate pathnames from IDs and a validated extension, such as
+`cms/550e8400-e29b-41d4-a716-446655440000.jpg`. Keep the original filename
+as display metadata when needed.
 
-```ts
-images: {
-  remotePatterns: [
-    { protocol: 'https', hostname: '*.public.blob.vercel-storage.com' }
-  ];
-}
-```
+## 7. Persist the app-relative path
 
-## 7. Persist the URL
-
-After upload succeeds, call your existing `updateUser` method:
+After upload succeeds, validate the Blob pathname and store the app-relative
+path. For a team logo, pass the path to the model's `updateUser` method.
 
 ```ts
-await user.updateUser({ logoUrl: blob.url });
+await user.updateUser({ logoUrl: toBlobImagePath(blob.pathname) });
 ```

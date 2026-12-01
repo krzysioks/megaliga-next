@@ -1,5 +1,9 @@
 import type { SetPlayEnumType } from '@/db/models/schema.types';
 
+export const BLOB_IMAGE_PATH_PREFIX = '/media/';
+export const PUBLIC_BLOB_HOST_SUFFIX = '.public.blob.vercel-storage.com';
+export const MAX_IMAGE_URL_LENGTH = 2048;
+
 export const PLAYER_ROLE_LABELS = [
     ['pn', 'PN'],
     ['kb', 'KB'],

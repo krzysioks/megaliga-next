@@ -9,6 +9,8 @@ import {
     SET_PLAY_CONTRIBUTION_TYPES,
     STARTING_LINEUP_PLAYER_COUNT
 } from '@/db/db.constants';
+import { blobImagePathSchema } from '@/utils/blob-image.utils';
+import { MAX_IMAGE_URL_LENGTH } from '@/utils/utils.constants';
 
 export enum ScheduleStatus {
     Generated = 'schedule generated',
@@ -224,7 +226,10 @@ export const teamSchema = z.object({
 // Shared schemas for common patterns
 export const nameSchema = z.string().min(2).max(60);
 export const teamNameSchema = z.string().min(2).max(50);
-export const logoUrlSchema = z.url().min(2).max(2048);
+export const logoUrlSchema = z.union([
+    z.url().min(2).max(MAX_IMAGE_URL_LENGTH),
+    blobImagePathSchema
+]);
 export const teamReferenceSchema = z.object({
     name: teamNameSchema,
     coachName: nameSchema.optional(),

@@ -543,6 +543,14 @@ describe('Test UserModel methods and static functions', () => {
             await expect(UserModel.addUser(invalidUserData)).rejects.toThrow();
         });
 
+        test('Should return an app-relative Blob image path for a newly added user', async () => {
+            const logoUrl = '/media/teams/season-2026/logo.webp';
+
+            const user = await UserModel.addUser(createAddUserData({ logoUrl }));
+
+            expect(user.logoUrl).toBe(logoUrl);
+        });
+
         test('Should return newly created user as object of type UserByIdDtoType', async () => {
             const userData = createAddUserData({
                 username: 'dto-user',

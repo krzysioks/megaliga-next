@@ -17,7 +17,8 @@
     "test:e2e": "npm run build && playwright test",
     "ts:check": "tsc -p tsconfig.json --noEmit",
     "dev:wow:setup": "hostile set 127.0.0.1 $npm_package_config_devHost",
-    "prepare": "husky"
+    "prepare": "husky",
+    "seed:trybuna": "tsx scripts/trybuna/seed.ts"
   },
   "dependencies": {
     "@editorjs/editorjs": "^2.30.8",
@@ -75,6 +76,7 @@
     "tailwindcss": "^4.1.8",
     "ts-jest": "^29.4.15",
     "ts-node": "^10.9.2",
+    "tsx": "4.23.15",
     "tw-animate-css": "^1.3.5",
     "typescript": "^6.0.3"
   },
