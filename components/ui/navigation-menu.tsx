@@ -25,7 +25,7 @@ function NavigationMenuContent({
     return (
         <NavigationMenuPrimitive.Content
             className={cn(
-                'absolute top-full left-1/2 w-max -translate-x-1/2 rounded-md bg-navigation-panel p-4 text-primary shadow-lg motion-safe:data-[state=open]:animate-in motion-safe:data-[state=open]:fade-in',
+                'absolute top-full left-1/2 w-max -translate-x-1/2 rounded-md bg-panel-surface p-4 text-primary shadow-lg motion-safe:data-[state=open]:animate-in motion-safe:data-[state=open]:fade-in',
                 className
             )}
             {...props}

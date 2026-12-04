@@ -8,7 +8,7 @@
     --color-foreground: var(--foreground);
     --font-sans: var(--font-lexend);
     --color-sheet: var(--sheet);
-    --color-navigation-panel: var(--navigation-panel);
+    --color-panel-surface: var(--panel-surface);
     --color-submenu-hover: var(--submenu-hover);
     --color-button-disabled: var(--button-disabled);
     --color-button-disabled-foreground: var(--button-disabled-foreground);
@@ -52,7 +52,7 @@
     --brand-yellow: #ffe70c;
     --brand-blue: #0f3a8c;
     --sheet: #595959;
-    --navigation-panel: rgb(25 25 25 / 40%);
+    --panel-surface: rgb(25 25 25 / 40%);
     --submenu-hover: #fff;
     --site-photo-base: #bfbfbf;
     --site-photo-overlay: rgb(25 25 25 / 40%);
