@@ -1,15 +1,12 @@
 import 'server-only';
 
+import type { StandingsPageProps } from '@/types';
 import type { Metadata } from 'next';
 
 import { notFound } from 'next/navigation';
 
 import { PageHeading } from '@/components/page-heading';
 import { RESULT_STAGES } from '@/constants/site-navigation.constants';
-
-type StandingsPageProps = { params: Promise<{ stage: string }> };
-
-export const dynamicParams = false;
 
 export function generateStaticParams() {
     return RESULT_STAGES.map(stage => ({ stage: stage.slug }));
@@ -34,6 +31,8 @@ export async function generateMetadata({
     return { title, description: `${title}. Klasyfikacja drużyn w Megalidze.` };
 }
 
-export default async function StandingsPage({ params }: StandingsPageProps) {
+export default async function StandingsPage(props: StandingsPageProps) {
+    const { params } = props;
+
     return <PageHeading>{await getStandingsTitle(params)}</PageHeading>;
 }

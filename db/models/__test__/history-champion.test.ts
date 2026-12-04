@@ -12,6 +12,7 @@ import HistoryTeamModel, {
 } from '@/db/models/history/history-team';
 import SeasonOpsModel, { SeasonOpsType } from '@/db/models/season-ops';
 import UserModel, { UserType } from '@/db/models/user';
+import { runModelReadInIsolation } from '@/test-config/run-model-read-in-isolation';
 
 // connect to test db before running tests
 beforeAll(async () => {
@@ -103,7 +104,7 @@ describe('Test HistoryChampionModel methods and static functions', () => {
     });
 
     describe('getChampionsHistory', () => {
-        test('Should call getChampionsHistory and return populated champions for 3 seasons', async () => {
+        test('Should return populated champions for three seasons from a fresh model registry', async () => {
             const seasons = await SeasonOpsModel.create([
                 createSeasonData('2023'),
                 createSeasonData('2024'),
@@ -174,20 +175,26 @@ describe('Test HistoryChampionModel methods and static functions', () => {
                 }))
             );
 
-            const result: ChampionsHistoryDtoType[] =
-                await HistoryChampionModel.getChampionsHistory();
+            await runModelReadInIsolation(async () => {
+                const { default: model } =
+                    await import('@/db/models/history/history-champion');
+                const result: ChampionsHistoryDtoType[] =
+                    await model.getChampionsHistory();
 
-            expect(result).toHaveLength(3);
+                expect(result).toHaveLength(3);
 
-            championsToCreate.forEach(expected => {
-                const champion = result.find(
-                    item => item.seasonName === expected.expectedSeasonName
-                );
+                championsToCreate.forEach(expected => {
+                    const champion = result.find(
+                        item => item.seasonName === expected.expectedSeasonName
+                    );
 
-                expect(champion).toBeDefined();
-                expect(champion?.seasonName).toBe(expected.expectedSeasonName);
-                expect(champion?.teamName).toBe(expected.expectedTeamName);
-                expect(champion?.logoUrl).toBe(expected.expectedLogoUrl);
+                    expect(champion).toBeDefined();
+                    expect(champion?.seasonName).toBe(
+                        expected.expectedSeasonName
+                    );
+                    expect(champion?.teamName).toBe(expected.expectedTeamName);
+                    expect(champion?.logoUrl).toBe(expected.expectedLogoUrl);
+                });
             });
         });
     });

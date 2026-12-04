@@ -1,0 +1,12 @@
+export const CACHE_TAGS = {
+    publicData: 'public-data',
+    champions: 'champions',
+    teams: 'teams',
+    season: 'season',
+    regularSeasonSchedule: 'schedule:regularSeason',
+    playoffSchedule: 'schedule:playoff',
+    groups: 'groups',
+    championHistory: 'champion-history',
+    historyTeams: 'history-teams',
+    draftOrder: 'draft-order'
+} as const;

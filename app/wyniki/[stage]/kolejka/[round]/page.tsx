@@ -1,15 +1,12 @@
 import 'server-only';
 
+import type { ResultsPageProps } from '@/types';
 import type { Metadata } from 'next';
 
 import { notFound } from 'next/navigation';
 
 import { PageHeading } from '@/components/page-heading';
 import { RESULT_STAGES } from '@/constants/site-navigation.constants';
-
-type ResultsPageProps = { params: Promise<{ stage: string; round: string }> };
-
-export const dynamicParams = false;
 
 export function generateStaticParams() {
     return RESULT_STAGES.flatMap(stage => {
@@ -36,6 +33,8 @@ export async function generateMetadata({
     return { title, description: `${title}. Rezultaty meczów Megaligi.` };
 }
 
-export default async function ResultsPage({ params }: ResultsPageProps) {
+export default async function ResultsPage(props: ResultsPageProps) {
+    const { params } = props;
+
     return <PageHeading>{await getResultsTitle(params)}</PageHeading>;
 }

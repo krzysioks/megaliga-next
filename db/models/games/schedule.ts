@@ -126,12 +126,6 @@ scheduleSchema.static(
                 })
                 .exec();
 
-            if (!documents.length) {
-                throw new Error(
-                    `Schedules for given ligueGroupsId: ${ligueGroupsId} and roundNumber: ${roundNumber} don't exist: `
-                );
-            }
-
             return documents.map(document => {
                 return {
                     id: document._id,

@@ -5,6 +5,7 @@ import DraftOrderGabbanaModel, {
     DraftOrderDtoType
 } from '@/db/models/draft/draft-order-gabbana';
 import UserModel, { UserType } from '@/db/models/user';
+import { runModelReadInIsolation } from '@/test-config/run-model-read-in-isolation';
 
 const createUserData = (overrides: Partial<UserType> = {}) => ({
     username: 'user-one',
@@ -77,7 +78,7 @@ describe('Test DraftOrderGabbanaModel methods and static functions', () => {
     });
 
     describe('getDraftOrder', () => {
-        it('Should get whole draft order for 6 users in expected order', async () => {
+        it('Should return the populated draft order for six users from a fresh model registry', async () => {
             const users = await UserModel.create([
                 createUserData({
                     username: 'gabbana-user-1',
@@ -122,27 +123,31 @@ describe('Test DraftOrderGabbanaModel methods and static functions', () => {
 
             await DraftOrderGabbanaModel.create(randomizedDraftEntries);
 
-            const draftOrder: DraftOrderDtoType[] =
-                await DraftOrderGabbanaModel.getDraftOrder();
+            await runModelReadInIsolation(async () => {
+                const { default: model } =
+                    await import('@/db/models/draft/draft-order-gabbana');
+                const draftOrder: DraftOrderDtoType[] =
+                    await model.getDraftOrder();
 
-            expect(draftOrder).toHaveLength(6);
-            expect(draftOrder.map(item => item.draftOrder)).toEqual([
-                1, 2, 3, 4, 5, 6
-            ]);
+                expect(draftOrder).toHaveLength(6);
+                expect(draftOrder.map(item => item.draftOrder)).toEqual([
+                    1, 2, 3, 4, 5, 6
+                ]);
 
-            const expectedTeamByOrder: Record<number, string> = {
-                1: users[1].teamName,
-                2: users[3].teamName,
-                3: users[5].teamName,
-                4: users[0].teamName,
-                5: users[4].teamName,
-                6: users[2].teamName
-            };
+                const expectedTeamByOrder: Record<number, string> = {
+                    1: users[1].teamName,
+                    2: users[3].teamName,
+                    3: users[5].teamName,
+                    4: users[0].teamName,
+                    5: users[4].teamName,
+                    6: users[2].teamName
+                };
 
-            draftOrder.forEach(item => {
-                expect(item.teamName).toBe(
-                    expectedTeamByOrder[item.draftOrder]
-                );
+                draftOrder.forEach(item => {
+                    expect(item.teamName).toBe(
+                        expectedTeamByOrder[item.draftOrder]
+                    );
+                });
             });
         });
     });

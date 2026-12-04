@@ -1,15 +1,12 @@
 import 'server-only';
 
+import type { HistoryPageProps } from '@/types';
 import type { Metadata } from 'next';
 
 import { notFound } from 'next/navigation';
 
 import { PageHeading } from '@/components/page-heading';
 import { HISTORY_YEARS } from '@/constants/site-navigation.constants';
-
-type HistoryPageProps = { params: Promise<{ year: string }> };
-
-export const dynamicParams = false;
 
 export function generateStaticParams() {
     return HISTORY_YEARS.map(year => ({ year }));
@@ -36,7 +33,8 @@ export async function generateMetadata({
     };
 }
 
-export default async function HistoryPage({ params }: HistoryPageProps) {
+export default async function HistoryPage(props: HistoryPageProps) {
+    const { params } = props;
     const year = await getHistoryYear(params);
 
     return <PageHeading>{`Historia – ${year}`}</PageHeading>;

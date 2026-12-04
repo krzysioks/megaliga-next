@@ -6,6 +6,15 @@ import {
 } from '@/utils/utils.constants';
 
 const nextConfig: NextConfig = {
+    cacheComponents: true,
+    partialPrefetching: false,
+    cacheLife: {
+        halfYear: {
+            stale: 300,
+            revalidate: 180 * 24 * 60 * 60,
+            expire: 365 * 24 * 60 * 60
+        }
+    },
     async rewrites() {
         const storeId = process.env.BLOB_STORE_ID?.replace(/^store_/, '');
         if (!storeId) {

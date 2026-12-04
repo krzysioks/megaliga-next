@@ -1,5 +1,6 @@
 import 'server-only';
 
+import type { RootLayoutProps } from '@/types';
 import type { Metadata } from 'next';
 
 import { Footer } from '@/components/footer';
@@ -22,11 +23,9 @@ export const metadata: Metadata = {
     icons: { icon: SITE_ICONS.logo }
 };
 
-export default function RootLayout({
-    children
-}: Readonly<{
-    children: React.ReactNode;
-}>) {
+export default function RootLayout(props: RootLayoutProps) {
+    const { children } = props;
+
     return (
         <html lang="pl" className={lexend.variable}>
             <body className="antialiased">

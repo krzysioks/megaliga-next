@@ -9,6 +9,7 @@ import HistoryTeamModel, {
     HistoryTeamType
 } from '@/db/models/history/history-team';
 import SeasonOpsModel, { SeasonOpsType } from '@/db/models/season-ops';
+import { runModelReadInIsolation } from '@/test-config/run-model-read-in-isolation';
 
 // connect to test db before running tests
 beforeAll(async () => {
@@ -34,7 +35,7 @@ afterAll(async () => {
     await mongoose.disconnect();
 });
 
-describe('Test HistoryGrandPrixChampionModel methods and static functions', () => {
+describe('getChampionsHistory', () => {
     const createSeasonData = (
         name: string,
         overrides: Partial<SeasonOpsType> = {}
@@ -79,7 +80,7 @@ describe('Test HistoryGrandPrixChampionModel methods and static functions', () =
         ...overrides
     });
 
-    test('Should call getChampionsHistory and return populated grand prix champions for 3 seasons', async () => {
+    test('Should return populated champions for three seasons from a fresh model registry', async () => {
         const seasons = await SeasonOpsModel.create([
             createSeasonData('2023'),
             createSeasonData('2024'),
@@ -153,19 +154,23 @@ describe('Test HistoryGrandPrixChampionModel methods and static functions', () =
             }))
         );
 
-        const result: ChampionsHistoryGrandPrixDtoType[] =
-            await HistoryGrandPrixChampionModel.getChampionsHistory();
+        await runModelReadInIsolation(async () => {
+            const { default: model } =
+                await import('@/db/models/history/history-grand-prix-champion');
+            const result: ChampionsHistoryGrandPrixDtoType[] =
+                await model.getChampionsHistory();
 
-        expect(result).toHaveLength(3);
+            expect(result).toHaveLength(3);
 
-        championsToCreate.forEach(expected => {
-            const champion = result.find(
-                item => item.seasonName === expected.expectedSeasonName
-            );
+            championsToCreate.forEach(expected => {
+                const champion = result.find(
+                    item => item.seasonName === expected.expectedSeasonName
+                );
 
-            expect(champion).toBeDefined();
-            expect(champion?.seasonName).toBe(expected.expectedSeasonName);
-            expect(champion?.coachName).toBe(expected.expectedCoachName);
+                expect(champion).toBeDefined();
+                expect(champion?.seasonName).toBe(expected.expectedSeasonName);
+                expect(champion?.coachName).toBe(expected.expectedCoachName);
+            });
         });
     });
 });

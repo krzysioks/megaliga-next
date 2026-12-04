@@ -26,6 +26,7 @@ Follow the [UX system](docs/ux-system.md) when choosing UI controls or changing 
 - Keep custom components under `components/`, with each component in its own kebab-case folder. Keep Next.js route files in `app/`.
 - Name the main component file after its folder, for example `components/header/header.tsx`.
 - Define component props and related types in `<component>.types.ts`. Accept props as `props: HeaderProps` and destructure them inside the component body.
+- Define props for pages and layouts in `app/` as interfaces in the project-root `types.ts`. Import them with `import type`.
 - Extract component behavior and client-side business logic into a custom hook called a baton. Store it in `batons/use-<component>.ts` and name the hook `use<Component>`, for example `batons/use-header.ts` and `useHeader`. Create a baton when the component has behavior to extract.
 - Define hooks and functions in baton files using arrow function notation.
 - When a component fetches its own data on the server, put that work in `<component>-data-fetcher.tsx`. Pass the fetched data to the component through props.
@@ -70,6 +71,10 @@ Apply these before any of the pattern rules below. They decide _whether_ and _ho
 - When adding or changing utility/helper functions with grouped inputs, accept one named parameter object, such as `params: FormatSetPlaysParamsType`.
 - Define the parameter interface separately in the corresponding `*.types.ts` file, such as `utils/utils.types.ts`, and import it using `import type`.
 - Access input fields through `params` in the function body. Keep parameter destructuring and inline object type definitions out of the function signature.
+
+## Cache boundaries
+
+- Name every data function that declares `'use cache'` with the `getCached` prefix, for example `getCachedChampion` or `getCachedLatestResults`, so the cache boundary is visible at each call site. Functions that only call a cache boundary keep plain names, such as the exported `getCurrentChampions`.
 
 ## Unit test rules
 

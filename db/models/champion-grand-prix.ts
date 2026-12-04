@@ -1,6 +1,7 @@
 import { HydratedDocument, model, Model, Schema, Types } from 'mongoose';
 import { z } from 'zod';
 
+import { CHAMPION_NOT_FOUND } from '@/db/db.constants';
 import { objectIdSchema } from '@/db/models/schema.types';
 import UserModel, { UserType } from '@/db/models/user';
 
@@ -44,7 +45,7 @@ championGrandPrixSchema.static('getChampion', async function getChampion() {
             .exec();
 
         if (!document || !document.userId) {
-            throw new Error('Champion not found');
+            throw new Error(CHAMPION_NOT_FOUND);
         }
 
         return {

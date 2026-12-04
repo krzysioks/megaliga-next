@@ -271,143 +271,141 @@ describe('Test ScheduleModel methods and static functions', () => {
         expect(fetchedSchedule?.userTwo.logoUrl).toBe(expectedUserTwo?.logoUrl);
     };
 
-    test('Should get schedule for round 1 and dolce group', async () => {
-        const round1DolceSchedules = await ScheduleModel.getScheduleByRound(
-            1,
-            dolceId
-        );
-        const expectedRound1DolceSchedules = getExpectedSchedules(1, dolceId);
+    describe('getScheduleByRound', () => {
+        test('Should throw error when wrong ligueGroupsId is provided', async () => {
+            const wrongLigueGroupsId = new mongoose.Types.ObjectId().toString();
 
-        expect(round1DolceSchedules).toHaveLength(2);
-        expect(expectedRound1DolceSchedules).toHaveLength(2);
+            await expect(
+                ScheduleModel.getScheduleByRound(1, wrongLigueGroupsId)
+            ).rejects.toThrow(`Invalid ligueGroupsId: ${wrongLigueGroupsId}`);
+        });
 
-        const schedule = findFetchedSchedule(
-            round1DolceSchedules,
-            expectedRound1DolceSchedules[0]
-        );
-        assertFetchedSchedule(schedule, expectedRound1DolceSchedules[0]);
+        test('Should return an empty array when the group has no matches in the requested round', async () => {
+            await expect(
+                ScheduleModel.getScheduleByRound(3, dolceId)
+            ).resolves.toEqual([]);
+        });
 
-        const schedule2 = findFetchedSchedule(
-            round1DolceSchedules,
-            expectedRound1DolceSchedules[1]
-        );
-        assertFetchedSchedule(schedule2, expectedRound1DolceSchedules[1]);
-    });
+        test('Should get schedule for round 1 and dolce group', async () => {
+            const round1DolceSchedules = await ScheduleModel.getScheduleByRound(
+                1,
+                dolceId
+            );
+            const expectedRound1DolceSchedules = getExpectedSchedules(
+                1,
+                dolceId
+            );
 
-    test('Should get schedule for round 2 and dolce group', async () => {
-        const round2DolceSchedules = await ScheduleModel.getScheduleByRound(
-            2,
-            dolceId
-        );
-        const expectedRound2DolceSchedules = getExpectedSchedules(2, dolceId);
+            expect(round1DolceSchedules).toHaveLength(2);
+            expect(expectedRound1DolceSchedules).toHaveLength(2);
 
-        expect(round2DolceSchedules).toHaveLength(2);
-        expect(expectedRound2DolceSchedules).toHaveLength(2);
+            const schedule = findFetchedSchedule(
+                round1DolceSchedules,
+                expectedRound1DolceSchedules[0]
+            );
+            assertFetchedSchedule(schedule, expectedRound1DolceSchedules[0]);
 
-        const schedule = findFetchedSchedule(
-            round2DolceSchedules,
-            expectedRound2DolceSchedules[0]
-        );
-        assertFetchedSchedule(schedule, expectedRound2DolceSchedules[0]);
+            const schedule2 = findFetchedSchedule(
+                round1DolceSchedules,
+                expectedRound1DolceSchedules[1]
+            );
+            assertFetchedSchedule(schedule2, expectedRound1DolceSchedules[1]);
+        });
 
-        const schedule2 = findFetchedSchedule(
-            round2DolceSchedules,
-            expectedRound2DolceSchedules[1]
-        );
-        assertFetchedSchedule(schedule2, expectedRound2DolceSchedules[1]);
-    });
+        test('Should get schedule for round 2 and dolce group', async () => {
+            const round2DolceSchedules = await ScheduleModel.getScheduleByRound(
+                2,
+                dolceId
+            );
+            const expectedRound2DolceSchedules = getExpectedSchedules(
+                2,
+                dolceId
+            );
 
-    test('Should get schedule for round 1 and dolce', async () => {
-        const round1DolceSchedules = await ScheduleModel.getScheduleByRound(
-            1,
-            dolceId
-        );
-        const round2DolceSchedules = await ScheduleModel.getScheduleByRound(
-            2,
-            dolceId
-        );
+            expect(round2DolceSchedules).toHaveLength(2);
+            expect(expectedRound2DolceSchedules).toHaveLength(2);
 
-        const round1GabbanaSchedules = await ScheduleModel.getScheduleByRound(
-            1,
-            gabbanaId
-        );
-        const round2GabbanaSchedules = await ScheduleModel.getScheduleByRound(
-            2,
-            gabbanaId
-        );
+            const schedule = findFetchedSchedule(
+                round2DolceSchedules,
+                expectedRound2DolceSchedules[0]
+            );
+            assertFetchedSchedule(schedule, expectedRound2DolceSchedules[0]);
 
-        expect(round1DolceSchedules).toHaveLength(2);
-        expect(round2DolceSchedules).toHaveLength(2);
-        expect(round1GabbanaSchedules).toHaveLength(2);
-        expect(round2GabbanaSchedules).toHaveLength(2);
-    });
+            const schedule2 = findFetchedSchedule(
+                round2DolceSchedules,
+                expectedRound2DolceSchedules[1]
+            );
+            assertFetchedSchedule(schedule2, expectedRound2DolceSchedules[1]);
+        });
 
-    test('Should get schedule for round 1 and gabbana group', async () => {
-        const round1GabbanaSchedules = await ScheduleModel.getScheduleByRound(
-            1,
-            gabbanaId
-        );
-        const expectedRound1GabbanaSchedules = getExpectedSchedules(
-            1,
-            gabbanaId
-        );
+        test('Should get schedule for round 1 and dolce', async () => {
+            const round1DolceSchedules = await ScheduleModel.getScheduleByRound(
+                1,
+                dolceId
+            );
+            const round2DolceSchedules = await ScheduleModel.getScheduleByRound(
+                2,
+                dolceId
+            );
 
-        expect(round1GabbanaSchedules).toHaveLength(2);
-        expect(expectedRound1GabbanaSchedules).toHaveLength(2);
+            const round1GabbanaSchedules =
+                await ScheduleModel.getScheduleByRound(1, gabbanaId);
+            const round2GabbanaSchedules =
+                await ScheduleModel.getScheduleByRound(2, gabbanaId);
 
-        const schedule = findFetchedSchedule(
-            round1GabbanaSchedules,
-            expectedRound1GabbanaSchedules[0]
-        );
-        assertFetchedSchedule(schedule, expectedRound1GabbanaSchedules[0]);
+            expect(round1DolceSchedules).toHaveLength(2);
+            expect(round2DolceSchedules).toHaveLength(2);
+            expect(round1GabbanaSchedules).toHaveLength(2);
+            expect(round2GabbanaSchedules).toHaveLength(2);
+        });
 
-        const schedule2 = findFetchedSchedule(
-            round1GabbanaSchedules,
-            expectedRound1GabbanaSchedules[1]
-        );
-        assertFetchedSchedule(schedule2, expectedRound1GabbanaSchedules[1]);
-    });
+        test('Should get schedule for round 1 and gabbana group', async () => {
+            const round1GabbanaSchedules =
+                await ScheduleModel.getScheduleByRound(1, gabbanaId);
+            const expectedRound1GabbanaSchedules = getExpectedSchedules(
+                1,
+                gabbanaId
+            );
 
-    test('Should get schedule for round 2 and gabbana group', async () => {
-        const round2GabbanaSchedules = await ScheduleModel.getScheduleByRound(
-            2,
-            gabbanaId
-        );
-        const expectedRound2GabbanaSchedules = getExpectedSchedules(
-            2,
-            gabbanaId
-        );
+            expect(round1GabbanaSchedules).toHaveLength(2);
+            expect(expectedRound1GabbanaSchedules).toHaveLength(2);
 
-        expect(round2GabbanaSchedules).toHaveLength(2);
-        expect(expectedRound2GabbanaSchedules).toHaveLength(2);
+            const schedule = findFetchedSchedule(
+                round1GabbanaSchedules,
+                expectedRound1GabbanaSchedules[0]
+            );
+            assertFetchedSchedule(schedule, expectedRound1GabbanaSchedules[0]);
 
-        const schedule = findFetchedSchedule(
-            round2GabbanaSchedules,
-            expectedRound2GabbanaSchedules[0]
-        );
-        assertFetchedSchedule(schedule, expectedRound2GabbanaSchedules[0]);
+            const schedule2 = findFetchedSchedule(
+                round1GabbanaSchedules,
+                expectedRound1GabbanaSchedules[1]
+            );
+            assertFetchedSchedule(schedule2, expectedRound1GabbanaSchedules[1]);
+        });
 
-        const schedule2 = findFetchedSchedule(
-            round2GabbanaSchedules,
-            expectedRound2GabbanaSchedules[1]
-        );
-        assertFetchedSchedule(schedule2, expectedRound2GabbanaSchedules[1]);
-    });
+        test('Should get schedule for round 2 and gabbana group', async () => {
+            const round2GabbanaSchedules =
+                await ScheduleModel.getScheduleByRound(2, gabbanaId);
+            const expectedRound2GabbanaSchedules = getExpectedSchedules(
+                2,
+                gabbanaId
+            );
 
-    test('Should throw error when wrong ligueGroupsId is provided', async () => {
-        const wrongLigueGroupsId = new mongoose.Types.ObjectId().toString();
+            expect(round2GabbanaSchedules).toHaveLength(2);
+            expect(expectedRound2GabbanaSchedules).toHaveLength(2);
 
-        await expect(
-            ScheduleModel.getScheduleByRound(1, wrongLigueGroupsId)
-        ).rejects.toThrow(`Invalid ligueGroupsId: ${wrongLigueGroupsId}`);
-    });
+            const schedule = findFetchedSchedule(
+                round2GabbanaSchedules,
+                expectedRound2GabbanaSchedules[0]
+            );
+            assertFetchedSchedule(schedule, expectedRound2GabbanaSchedules[0]);
 
-    test('Should throw error when roundNumber does not exist for existing ligueGroupsId', async () => {
-        await expect(
-            ScheduleModel.getScheduleByRound(99, dolceId)
-        ).rejects.toThrow(
-            `Schedules for given ligueGroupsId: ${dolceId} and roundNumber: 99 don't exist: `
-        );
+            const schedule2 = findFetchedSchedule(
+                round2GabbanaSchedules,
+                expectedRound2GabbanaSchedules[1]
+            );
+            assertFetchedSchedule(schedule2, expectedRound2GabbanaSchedules[1]);
+        });
     });
 
     describe('getScheduleForHistory', () => {
