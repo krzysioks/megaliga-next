@@ -6,6 +6,8 @@ These layout conventions cover public pages and the Dashboard. The admin panel w
 
 Reuse the shadcn/ui components in [`components/ui`](../components/ui) for controls they already cover. Use the shared [`Button`](../components/ui/button.tsx) for actions, including icon buttons and form submissions. Use Next.js `Link` for navigation and native semantic elements such as `<header>` and `<main>` for page structure.
 
+For public data widgets, reuse [ContentPanel](../components/content-panel) for the panel surface and heading, [TeamIdentity](../components/team-identity) for team names and logos, [MatchResults](../components/match-results) for scores, and [DraftOrderTable](../components/draft-order-table) for draft rows. Fetch their data through server data fetchers and pass it as props.
+
 ## Responsive layout
 
 Start with one column for page content. Switch to the desktop arrangement at Tailwind's `lg` breakpoint (64rem). Use the 402px mobile and 1440px desktop Figma frames as design references. Check dense content at narrower widths and check multiple columns just above `lg`, where they have the least room.
@@ -37,3 +39,13 @@ Use Tailwind's default spacing scale. The page container owns the gutters. Use `
 | Between major sections | `gap-6` (24px) | `gap-8` (32px) |
 
 Give dense data panels, such as mobile scores and tables, `px-2` (8px per side) inside the shared page gutters. In score rows, let team names wrap and keep the score on one line. If a table needs more width, allow horizontal scrolling inside its table wrapper so the page itself stays within the viewport. See [Mobile: Wyniki](https://www.figma.com/design/Nzgmj1y0LogZlQpy7pGh6q/megaliga-next?node-id=203-647) for the compact panel reference.
+
+## Loading and data states
+
+When composing a public view with cached data, follow the [service and cache conventions](services-and-cache.md) for server reads, prerendering, and freshness after mutations.
+
+Choose Suspense boundaries around sections that should appear together. Start independent reads in parallel. Resolve the metadata needed to choose the fallback before rendering its boundary, and use that same visibility snapshot for the fetched content. The [Trybuna content boundary](../components/trybuna-content/trybuna-content-suspense.tsx) uses draft visibility, the published results stage, and history entries to shape its skeleton.
+
+Match each skeleton's columns, spacing, logo space, row heights, and scroll viewport to the loaded widget at each breakpoint. Use the actual history entry count when available. Reserve only the sections selected by the visibility snapshot so the fallback fits the content it replaces.
+
+Omit an optional widget when its dataset is empty or unavailable, and keep the page heading and shared shell available. Keep a saved score of zero visible and show a missing score as an em dash.

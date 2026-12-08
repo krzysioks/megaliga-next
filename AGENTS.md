@@ -75,6 +75,7 @@ Apply these before any of the pattern rules below. They decide _whether_ and _ho
 ## Cache boundaries
 
 - Name every data function that declares `'use cache'` with the `getCached` prefix, for example `getCachedChampion` or `getCachedLatestResults`, so the cache boundary is visible at each call site. Functions that only call a cache boundary keep plain names, such as the exported `getCurrentChampions`.
+- When adding a public service read, changing cache boundaries or tags, or implementing a mutation that affects public data, follow the [service and cache conventions](docs/services-and-cache.md), including the mutation checklist.
 
 ## Unit test rules
 
