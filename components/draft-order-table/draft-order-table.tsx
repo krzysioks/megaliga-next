@@ -16,7 +16,7 @@ export default function DraftOrderTable(props: DraftOrderTableProps) {
     return (
         <Table className="block border-separate border-spacing-0 text-sm lg:text-base">
             <TableCaption className="sr-only">{label}</TableCaption>
-            <TableHeader className="block overflow-y-hidden [scrollbar-gutter:stable] [scrollbar-width:thin] [&_tr]:border-b-0">
+            <TableHeader className="block scrollbar-panel overflow-y-hidden [&_tr]:border-b-0">
                 <TableRow className="table w-full table-fixed border-0 hover:bg-transparent">
                     <TableHead
                         scope="col"
@@ -34,18 +34,18 @@ export default function DraftOrderTable(props: DraftOrderTableProps) {
             </TableHeader>
             <TableBody
                 tabIndex={0}
-                className="block h-80 overflow-y-auto [scrollbar-color:var(--secondary)_transparent] [scrollbar-gutter:stable] [scrollbar-width:thin] lg:h-[65rem] [&_td]:bg-panel-surface [&_td:first-child]:w-28 [&_tr:first-child_td:first-child]:rounded-tl-xl [&_tr:first-child_td:last-child]:rounded-tr-xl [&_tr:last-child_td]:after:hidden [&_tr:last-child_td:first-child]:rounded-bl-xl [&_tr:last-child_td:last-child]:rounded-br-xl"
+                className="block h-80 scrollbar-panel overflow-y-auto rounded-xl bg-panel-surface px-4 focus-visible:outline-2 focus-visible:outline-ring lg:h-260"
             >
                 {rows.map(row => {
                     return (
                         <TableRow
                             key={row.draftOrder}
-                            className="table h-10 w-full table-fixed border-0 hover:bg-transparent"
+                            className="table h-10 w-full table-fixed border-white/50 hover:bg-transparent"
                         >
-                            <TableCell className="relative px-4 text-left tabular-nums after:absolute after:right-0 after:bottom-0 after:left-4 after:h-px after:bg-white/50">
+                            <TableCell className="w-28 px-0 text-left tabular-nums">
                                 {row.draftOrder}
                             </TableCell>
-                            <TableCell className="relative px-4 text-right wrap-anywhere whitespace-normal after:absolute after:right-4 after:bottom-0 after:left-0 after:h-px after:bg-white/50">
+                            <TableCell className="px-0 text-right wrap-anywhere whitespace-normal">
                                 {row.teamName}
                             </TableCell>
                         </TableRow>

@@ -110,3 +110,9 @@
         @apply bg-background font-sans text-foreground;
     }
 }
+
+@utility scrollbar-panel {
+    scrollbar-color: var(--secondary) transparent;
+    scrollbar-gutter: stable;
+    scrollbar-width: thin;
+}

@@ -6,23 +6,17 @@ import { PLAYOFF_RESULT_LABELS } from '@/components/trybuna-results/trybuna-resu
 import { cn } from '@/utils/utils';
 
 export default function TrybunaResults(props: TrybunaResultsProps) {
-    const { results, layout = 'fullWidth' } = props;
+    const { results } = props;
     const { stage, roundNumber, showGroupNames, groups } = results;
     const roundTitle = `Wyniki ${roundNumber} kolejki${stage === 'playoff' ? ' playoff' : ''}`;
 
     if (!showGroupNames) {
         return (
             <ContentPanel title={roundTitle} compact>
-                <div
-                    className={cn(
-                        layout === 'centered' && 'mx-auto w-full max-w-[550px]'
-                    )}
-                >
-                    <MatchResults
-                        label={roundTitle}
-                        matches={groups.flatMap(group => group.matches)}
-                    />
-                </div>
+                <MatchResults
+                    label={roundTitle}
+                    matches={groups.flatMap(group => group.matches)}
+                />
             </ContentPanel>
         );
     }

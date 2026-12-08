@@ -38,7 +38,7 @@ export default function TrybunaDraftOrderSkeleton(
                                 )}
                             >
                                 <Skeleton className="h-10 w-full" />
-                                <Skeleton className="h-80 w-full lg:h-[65rem]" />
+                                <Skeleton className="h-80 w-full lg:h-260" />
                             </div>
                         </div>
                     );
