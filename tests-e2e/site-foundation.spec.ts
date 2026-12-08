@@ -25,13 +25,13 @@ test('Should redirect the site entry to Trybuna and render the shared layout', a
 });
 
 test('Should open public pages through the menu and show Polish metadata', async ({
-    isMobile,
+    hasTouch,
     page
 }) => {
     await page.goto('/trybuna');
 
     async function openMenu() {
-        if (isMobile) {
+        if (hasTouch) {
             await page.getByRole('button', { name: 'Otwórz menu' }).click();
             await expect(
                 page.getByRole('dialog', { name: 'Menu' })
@@ -127,10 +127,10 @@ test('Should render the boundary rounds and history years and reject invalid URL
 });
 
 test('Should open the desktop standings menu and navigate using the keyboard', async ({
-    isMobile,
+    hasTouch,
     page
 }) => {
-    test.skip(isMobile, 'Desktop navigation only.');
+    test.skip(hasTouch, 'Desktop navigation only.');
     await page.goto('/trybuna');
 
     await page.getByRole('button', { name: 'Tabela' }).focus();
@@ -149,10 +149,10 @@ test('Should open the desktop standings menu and navigate using the keyboard', a
 });
 
 test('Should dismiss the mobile menu and return focus to its trigger', async ({
-    isMobile,
+    hasTouch,
     page
 }) => {
-    test.skip(!isMobile, 'Mobile navigation only.');
+    test.skip(!hasTouch, 'Mobile navigation only.');
     await page.goto('/trybuna');
     const trigger = page.getByRole('button', { name: 'Otwórz menu' });
     await trigger.click();
@@ -163,10 +163,10 @@ test('Should dismiss the mobile menu and return focus to its trigger', async ({
 });
 
 test('Should underline Historia on a history page while its submenu is closed', async ({
-    isMobile,
+    hasTouch,
     page
 }) => {
-    test.skip(isMobile, 'Desktop navigation only.');
+    test.skip(hasTouch, 'Desktop navigation only.');
     await page.goto('/historia/2026');
 
     const historyTrigger = page.getByRole('button', { name: 'Historia' });
@@ -175,10 +175,10 @@ test('Should underline Historia on a history page while its submenu is closed', 
 });
 
 test('Should switch from the mobile menu to desktop navigation at 1024px', async ({
-    isMobile,
+    hasTouch,
     page
 }) => {
-    test.skip(!isMobile, 'Mobile navigation only.');
+    test.skip(!hasTouch, 'Mobile navigation only.');
     await page.setViewportSize({
         width: DESKTOP_NAVIGATION_BREAKPOINT - 1,
         height: 768

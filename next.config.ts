@@ -6,6 +6,10 @@ import {
 } from '@/utils/utils.constants';
 
 const nextConfig: NextConfig = {
+    ...(process.env.MEGALIGA_E2E_CACHE_TOKEN && {
+        distDir: '.next/e2e',
+        pageExtensions: ['e2e.ts', 'tsx', 'ts', 'jsx', 'js']
+    }),
     cacheComponents: true,
     partialPrefetching: false,
     cacheLife: {
@@ -25,6 +29,15 @@ const nextConfig: NextConfig = {
         }
 
         return [
+            ...(process.env.MEGALIGA_E2E_CACHE_TOKEN &&
+            process.env.MEGALIGA_E2E_TEAM_LOGO
+                ? [
+                      {
+                          source: process.env.MEGALIGA_E2E_TEAM_LOGO,
+                          destination: '/logo_v5_www_2.png'
+                      }
+                  ]
+                : []),
             {
                 source: `${BLOB_IMAGE_PATH_PREFIX}:pathname+`,
                 destination: `https://${storeId.toLowerCase()}${PUBLIC_BLOB_HOST_SUFFIX}/:pathname+`

@@ -25,6 +25,15 @@ export class DBClient {
 
     private getMongoUri(): string {
         const isTestEnv = process.env.NODE_ENV === 'test';
+        const mongoUri = isTestEnv
+            ? process.env.MONGODB_URI_TEST
+            : process.env.MEGALIGA_E2E_CACHE_TOKEN
+              ? process.env.MEGALIGA_E2E_MONGODB_URI
+              : undefined;
+        if (mongoUri) {
+            return mongoUri;
+        }
+
         const username = isTestEnv
             ? process.env.USER_DB_TEST
             : process.env.USER_DB;

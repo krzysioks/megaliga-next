@@ -16,6 +16,28 @@ bun dev
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
+## Unit tests
+
+Run `npm test` with the test database credentials configured. Jest uses
+Node's `--experimental-vm-modules` flag because the installed MongoDB driver
+dynamically imports its runtime adapters. Without the flag, that import fails
+inside Jest and MongoDB connections time out.
+
+## Browser tests
+
+```sh
+npx playwright install chromium firefox webkit
+npm run test:e2e
+```
+
+The runner starts a temporary local MongoDB instance, seeds Trybuna fixtures and
+builds the production app before starting Playwright. The first run downloads
+the MongoDB binary. The runner supplies `MEGALIGA_E2E_MONGODB_URI` and a
+random `MEGALIGA_E2E_CACHE_TOKEN` to enable the isolated database and cache hook.
+The suite runs Chrome for Testing, Firefox and WebKit
+(Safari engine coverage) at desktop and mobile widths. To run one browser and
+viewport, use `npm run test:e2e -- --project=firefox-mobile`.
+
 ## CodeGraph
 
 CodeGraph indexes the project for code navigation through Codex or the CLI. To set it up on another machine:
