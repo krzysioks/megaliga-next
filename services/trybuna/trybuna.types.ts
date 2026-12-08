@@ -50,6 +50,11 @@ export interface TrybunaResultsReturnType {
     groups: TrybunaResultGroupType[];
 }
 
+export type TrybunaLatestResultsRoundReturnType = Omit<
+    TrybunaResultsReturnType,
+    'groups'
+>;
+
 export interface PublishedRoundType extends Pick<
     TrybunaResultsReturnType,
     'stage' | 'roundNumber'
@@ -66,6 +71,9 @@ export interface TrybunaDraftOrderReturnType {
     group: 'dolce' | 'gabbana' | 'playoff';
     rows: DraftOrderDtoType[];
 }
+
+export type TrybunaDraftOpsReturnType =
+    TrybunaResultsReturnType['stage'] | null;
 
 export interface TrybunaChampionHistoryReturnType {
     megaliga: ChampionsHistoryDtoType[] | null;

@@ -8,7 +8,7 @@ import { useTeamIdentityLogo } from '@/components/team-identity/batons/use-team-
 import { cn } from '@/utils/utils';
 
 export default function TeamIdentityLogo(props: TeamIdentityLogoProps) {
-    const { logoUrl, initials, sizes, className } = props;
+    const { logoUrl, initials, sizes, loading, className } = props;
     const { showLogo, handleLoadError } = useTeamIdentityLogo(logoUrl);
 
     return (
@@ -25,6 +25,7 @@ export default function TeamIdentityLogo(props: TeamIdentityLogoProps) {
                     alt=""
                     fill
                     sizes={sizes}
+                    loading={loading}
                     className="object-cover"
                     onError={handleLoadError}
                 />

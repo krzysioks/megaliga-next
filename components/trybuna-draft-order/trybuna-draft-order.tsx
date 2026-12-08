@@ -36,7 +36,11 @@ export default function TrybunaDraftOrder(props: TrybunaDraftOrderProps) {
                             compact
                         >
                             <div
-                                className={cn(isPlayoff && 'mx-auto max-w-md')}
+                                role="region"
+                                aria-label={title}
+                                className={cn(
+                                    isPlayoff && 'mx-auto w-full max-w-md'
+                                )}
                             >
                                 <DraftOrderTable
                                     label={title}

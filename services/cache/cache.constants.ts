@@ -8,5 +8,6 @@ export const CACHE_TAGS = {
     groups: 'groups',
     championHistory: 'champion-history',
     historyTeams: 'history-teams',
-    draftOrder: 'draft-order'
+    draftOrder: 'draft-order',
+    draftOps: 'draft-ops'
 } as const;

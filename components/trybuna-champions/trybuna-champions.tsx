@@ -1,6 +1,7 @@
 import type { TrybunaChampionsProps } from '@/components/trybuna-champions/trybuna-champions.types';
 
 import { ChampionCard } from '@/components/champion-card';
+import { CHAMPION_CARD_TITLES } from '@/components/trybuna-champions/trybuna-champions.constants';
 import { cn } from '@/utils/utils';
 
 export default function TrybunaChampions(props: TrybunaChampionsProps) {
@@ -20,14 +21,14 @@ export default function TrybunaChampions(props: TrybunaChampionsProps) {
         >
             {megaliga && (
                 <ChampionCard
-                    title="Mistrz megaligi"
+                    title={CHAMPION_CARD_TITLES.megaliga}
                     teamName={megaliga.teamName}
                     logoUrl={megaliga.logoUrl}
                 />
             )}
             {grandPrix && (
                 <ChampionCard
-                    title="Mistrz Grand Prix"
+                    title={CHAMPION_CARD_TITLES.grandPrix}
                     coachName={grandPrix.coachName}
                 />
             )}

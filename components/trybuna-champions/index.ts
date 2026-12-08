@@ -1,1 +1,1 @@
-export { default as TrybunaChampions } from '@/components/trybuna-champions/trybuna-champions';
+export { default as TrybunaChampionsSuspense } from '@/components/trybuna-champions/trybuna-champions-suspense';

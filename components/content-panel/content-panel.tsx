@@ -15,8 +15,8 @@ export default function ContentPanel(props: ContentPanelProps) {
     return (
         <section
             className={cn(
-                'flex min-w-0 flex-col gap-3 rounded-xl bg-panel-surface py-4 text-primary lg:gap-4 lg:p-6',
-                compact ? 'px-2' : 'px-4',
+                'flex min-w-0 flex-col gap-3 rounded-xl bg-panel-surface p-4 text-primary lg:gap-4 lg:p-6',
+                compact && 'px-2',
                 className
             )}
         >

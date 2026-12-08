@@ -4,7 +4,6 @@ import Image from 'next/image';
 
 import { ContentPanel } from '@/components/content-panel';
 import { TeamIdentity } from '@/components/team-identity';
-import { CHAMPION_IMAGE } from '@/components/team-identity/team-identity.constants';
 import trophy from '@/public/pucharGP.png';
 
 export default function ChampionCard(props: ChampionCardProps) {
@@ -28,8 +27,9 @@ export default function ChampionCard(props: ChampionCardProps) {
                         <Image
                             src={trophy}
                             alt=""
-                            sizes={CHAMPION_IMAGE.sizes}
-                            className={`${CHAMPION_IMAGE.sizeClassName} shrink-0 object-contain`}
+                            loading="eager"
+                            sizes="(min-width: 1024px) 96px, (min-width: 640px) 48px, 40px"
+                            className="size-10 shrink-0 object-contain sm:size-12 lg:size-24"
                         />
                         <span className="min-w-0 wrap-anywhere">
                             {props.coachName}

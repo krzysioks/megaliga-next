@@ -7,6 +7,7 @@ interface MegaligaChampionHistoryEntry {
 interface GrandPrixChampionHistoryEntry {
     seasonName: string;
     coachName: string;
+    logoUrl: string;
 }
 
 export type ChampionHistoryEntry =

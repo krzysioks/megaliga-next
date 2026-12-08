@@ -84,7 +84,7 @@ test('Should open public pages through the menu and show Polish metadata', async
 test('Should place the footer at the bottom of the viewport on a short page', async ({
     page
 }) => {
-    await page.goto('/trybuna');
+    await page.goto('/zasady');
 
     const footer = page.getByRole('contentinfo');
     await expect(footer).toBeVisible();

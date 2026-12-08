@@ -6,6 +6,8 @@ import type {
     TrybunaChampionHistoryReturnType,
     TrybunaChampionsReturnType,
     TrybunaDraftOrderReturnType,
+    TrybunaDraftOpsReturnType,
+    TrybunaLatestResultsRoundReturnType,
     TrybunaResultGroupType,
     TrybunaResultsReturnType
 } from '@/services/trybuna/trybuna.types';
@@ -150,18 +152,11 @@ async function getPlayoffRoundResults(
     return groups;
 }
 
-async function getCachedLatestResults(): Promise<TrybunaResultsReturnType | null> {
+async function getCachedLatestResultsRound(): Promise<TrybunaLatestResultsRoundReturnType | null> {
     'use cache';
 
     cacheLife('days');
-    cacheTag(
-        CACHE_TAGS.publicData,
-        CACHE_TAGS.season,
-        CACHE_TAGS.regularSeasonSchedule,
-        CACHE_TAGS.playoffSchedule,
-        CACHE_TAGS.teams,
-        CACHE_TAGS.groups
-    );
+    cacheTag(CACHE_TAGS.publicData, CACHE_TAGS.season);
     await dbClient.connect();
 
     const season = await SeasonOpsModel.findOne({ isCurrentSeason: true })
@@ -179,23 +174,52 @@ async function getCachedLatestResults(): Promise<TrybunaResultsReturnType | null
         return null;
     }
 
-    const { stage, roundNumber } = latestRound;
+    return {
+        seasonId: season._id.toString(),
+        seasonName: season.name,
+        stage: latestRound.stage,
+        roundNumber: latestRound.roundNumber,
+        showGroupNames: season.showGroupNames ?? false
+    };
+}
+
+export async function getLatestResultsRound(): Promise<TrybunaLatestResultsRoundReturnType | null> {
+    try {
+        return await getCachedLatestResultsRound();
+    } catch (error) {
+        console.error('Error fetching latest results round:', error);
+        return null;
+    }
+}
+
+async function getCachedLatestResults(): Promise<TrybunaResultsReturnType | null> {
+    'use cache';
+
+    cacheLife('days');
+    cacheTag(
+        CACHE_TAGS.publicData,
+        CACHE_TAGS.season,
+        CACHE_TAGS.regularSeasonSchedule,
+        CACHE_TAGS.playoffSchedule,
+        CACHE_TAGS.teams,
+        CACHE_TAGS.groups
+    );
+
+    const round = await getCachedLatestResultsRound();
+    if (!round) {
+        return null;
+    }
+
+    await dbClient.connect();
     const groups =
-        stage === 'regularSeason'
-            ? await getRoundResults(roundNumber)
-            : await getPlayoffRoundResults(roundNumber);
+        round.stage === 'regularSeason'
+            ? await getRoundResults(round.roundNumber)
+            : await getPlayoffRoundResults(round.roundNumber);
     if (!groups) {
         return null;
     }
 
-    return {
-        seasonId: season._id.toString(),
-        seasonName: season.name,
-        stage,
-        roundNumber,
-        showGroupNames: season.showGroupNames ?? false,
-        groups
-    };
+    return { ...round, groups };
 }
 
 export async function getLatestResults(): Promise<TrybunaResultsReturnType | null> {
@@ -226,36 +250,56 @@ async function getCachedDraftOrder(
     }
 }
 
-export async function getDraftOrder(): Promise<TrybunaDraftOrderReturnType[]> {
+async function getCachedDraftOps(): Promise<TrybunaDraftOpsReturnType> {
+    'use cache';
+
+    cacheLife('minutes');
+    cacheTag(CACHE_TAGS.publicData, CACHE_TAGS.draftOps);
+    await dbClient.connect();
+    const config = await DraftOpsModel.getDraftConfig();
+
+    if (config?.draftWindowOpen) {
+        return 'regularSeason';
+    }
+    if (config?.playoffDraftWindowOpen) {
+        return 'playoff';
+    }
+    return null;
+}
+
+export async function getDraftOps(): Promise<TrybunaDraftOpsReturnType> {
     try {
-        await dbClient.connect();
-        const config = await DraftOpsModel.getDraftConfig();
-        const groups: TrybunaDraftOrderReturnType['group'][] = [];
-
-        if (config?.draftWindowOpen) {
-            groups.push('dolce', 'gabbana');
-        } else if (config?.playoffDraftWindowOpen) {
-            groups.push('playoff');
-        }
-
-        const orders = await Promise.all(
-            groups.map(async group => {
-                const rows = await getCachedDraftOrder(group).catch(error => {
-                    console.error(
-                        `Error fetching ${group} draft order:`,
-                        error
-                    );
-                    return null;
-                });
-                return rows?.length ? [{ group, rows }] : [];
-            })
-        );
-
-        return orders.flat();
+        return await getCachedDraftOps();
     } catch (error) {
         console.error('Error fetching draft config:', error);
-        return [];
+        return null;
     }
+}
+
+export async function getDraftOrder(
+    draftOps?: TrybunaDraftOpsReturnType
+): Promise<TrybunaDraftOrderReturnType[]> {
+    const currentDraftOps =
+        draftOps === undefined ? await getDraftOps() : draftOps;
+    const groups: TrybunaDraftOrderReturnType['group'][] = [];
+
+    if (currentDraftOps === 'regularSeason') {
+        groups.push('dolce', 'gabbana');
+    } else if (currentDraftOps === 'playoff') {
+        groups.push('playoff');
+    }
+
+    const orders = await Promise.all(
+        groups.map(async group => {
+            const rows = await getCachedDraftOrder(group).catch(error => {
+                console.error(`Error fetching ${group} draft order:`, error);
+                return null;
+            });
+            return rows?.length ? [{ group, rows }] : [];
+        })
+    );
+
+    return orders.flat();
 }
 
 async function getCachedMegaligaChampionHistory(): Promise<

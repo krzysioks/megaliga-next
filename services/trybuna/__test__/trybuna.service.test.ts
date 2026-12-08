@@ -20,7 +20,9 @@ import {
     getChampionHistory,
     getCurrentChampions,
     getLatestResults,
-    getDraftOrder
+    getLatestResultsRound,
+    getDraftOrder,
+    getDraftOps
 } from '@/services/trybuna';
 
 jest.mock('next/cache', () => ({ cacheLife: jest.fn(), cacheTag: jest.fn() }));
@@ -161,6 +163,37 @@ beforeAll(async () => {
     await new DBClient().connect();
 });
 
+describe('getDraftOps', () => {
+    test('Should omit draft visibility after a configuration read fails and retry the next read', async () => {
+        await DraftOpsModel.create({ playoffDraftWindowOpen: true });
+        jest.spyOn(DraftOpsModel, 'getDraftConfig').mockRejectedValueOnce(
+            new Error('Temporary database failure')
+        );
+
+        expect(await getDraftOps()).toBeNull();
+        expect(await getDraftOps()).toBe('playoff');
+    });
+
+    test('Should return no visible draft when configuration is absent or both windows are closed', async () => {
+        expect(await getDraftOps()).toBeNull();
+        await DraftOpsModel.create({ draftRound1OrderLotteryOpen: true });
+
+        expect(await getDraftOps()).toBeNull();
+    });
+
+    test.each([
+        { config: { draftWindowOpen: true }, visibility: 'regularSeason' },
+        { config: { playoffDraftWindowOpen: true }, visibility: 'playoff' }
+    ])(
+        'Should identify the open $visibility draft window',
+        async ({ config, visibility }) => {
+            await DraftOpsModel.create(config);
+
+            expect(await getDraftOps()).toBe(visibility);
+        }
+    );
+});
+
 describe('getDraftOrder', () => {
     test('Should return no draft orders when the draft window configuration is unavailable', async () => {
         jest.spyOn(DraftOpsModel, 'getDraftConfig').mockRejectedValueOnce(
@@ -232,6 +265,25 @@ describe('getDraftOrder', () => {
             }
         ]);
     });
+
+    test('Should use the supplied draft visibility without reading a different window configuration', async () => {
+        const [amber] = await seedUsers();
+        await DraftOpsModel.create({ draftWindowOpen: true });
+        await DraftOrderPlayoffModel.create({
+            userId: amber._id.toString(),
+            draftOrder: 1
+        });
+        const getDraftConfig = jest.spyOn(DraftOpsModel, 'getDraftConfig');
+
+        expect(await getDraftOrder('playoff')).toEqual([
+            {
+                group: 'playoff',
+                rows: [{ teamName: 'Amber Speedway', draftOrder: 1 }]
+            }
+        ]);
+        expect(await getDraftOrder(null)).toEqual([]);
+        expect(getDraftConfig).not.toHaveBeenCalled();
+    });
 });
 
 beforeEach(async () => {
@@ -298,6 +350,96 @@ describe('getCurrentChampions', () => {
             grandPrix: null
         });
     });
+});
+
+describe('getLatestResultsRound', () => {
+    test('Should omit latest round metadata after a season read fails and retry the next read', async () => {
+        jest.spyOn(SeasonOpsModel, 'findOne').mockImplementationOnce(() => {
+            throw new Error('Temporary database failure');
+        });
+
+        expect(await getLatestResultsRound()).toBeNull();
+        const season = await SeasonOpsModel.create({
+            name: '2026',
+            isCurrentSeason: true,
+            numberOfGroups: 2,
+            isScoreCalculatded: { 8: true },
+            firstPublishedAt: { regularSeason: { 8: new Date('2026-06-01') } }
+        });
+
+        expect(await getLatestResultsRound()).toEqual({
+            seasonId: season._id.toString(),
+            seasonName: '2026',
+            stage: 'regularSeason',
+            roundNumber: 8,
+            showGroupNames: false
+        });
+    });
+
+    test('Should return no round metadata when there is no current season or published round', async () => {
+        expect(await getLatestResultsRound()).toBeNull();
+        await SeasonOpsModel.create({
+            name: '2026',
+            isCurrentSeason: true,
+            numberOfGroups: 2
+        });
+
+        expect(await getLatestResultsRound()).toBeNull();
+    });
+
+    test.each([
+        {
+            stage: 'regularSeason',
+            roundNumber: 8,
+            regularPublishedAt: '2026-06-02',
+            playoffPublishedAt: '2026-06-01'
+        },
+        {
+            stage: 'playoff',
+            roundNumber: 4,
+            regularPublishedAt: '2026-06-01',
+            playoffPublishedAt: '2026-06-02'
+        }
+    ])(
+        'Should identify the latest published $stage round without loading match results',
+        async ({
+            stage,
+            roundNumber,
+            regularPublishedAt,
+            playoffPublishedAt
+        }) => {
+            const season = await SeasonOpsModel.create({
+                name: '2026',
+                isCurrentSeason: true,
+                numberOfGroups: 2,
+                showGroupNames: true,
+                isScoreCalculatded: { 8: true },
+                isScoreCalculatdedPlayoff: { 4: true },
+                firstPublishedAt: {
+                    regularSeason: { 8: new Date(regularPublishedAt) },
+                    playoff: { 4: new Date(playoffPublishedAt) }
+                }
+            });
+            const getRegularSchedule = jest.spyOn(
+                ScheduleModel,
+                'getScheduleByRound'
+            );
+            const getPlayoffSchedule = jest.spyOn(
+                SchedulePlayoffModel,
+                'getScheduleByRound'
+            );
+
+            expect(await getLatestResultsRound()).toEqual({
+                seasonId: season._id.toString(),
+                seasonName: '2026',
+                stage,
+                roundNumber,
+                showGroupNames: true
+            });
+            expect(getRegularSchedule).not.toHaveBeenCalled();
+            expect(getPlayoffSchedule).not.toHaveBeenCalled();
+        }
+    );
 });
 
 describe('getLatestResults', () => {
@@ -554,9 +696,21 @@ describe('getChampionHistory', () => {
             }
         ];
         const grandPrix = [
-            { seasonName: '2025', coachName: 'Amber Coach' },
-            { seasonName: '2025', coachName: 'Cobalt Coach' },
-            { seasonName: '2024', coachName: 'Cobalt Coach' }
+            {
+                seasonName: '2025',
+                coachName: 'Amber Coach',
+                logoUrl: '/media/logos/old-amber.webp'
+            },
+            {
+                seasonName: '2025',
+                coachName: 'Cobalt Coach',
+                logoUrl: '/media/logos/old-cobalt.webp'
+            },
+            {
+                seasonName: '2024',
+                coachName: 'Cobalt Coach',
+                logoUrl: '/media/logos/old-cobalt.webp'
+            }
         ];
         expect(await getChampionHistory()).toEqual({ megaliga, grandPrix });
     });

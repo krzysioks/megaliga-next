@@ -21,6 +21,7 @@ export type HistoryGrandPrixChampionType = z.infer<
 export type ChampionsHistoryGrandPrixDtoType = {
     seasonName: SeasonOpsType['name'];
     coachName: HistoryTeamType['coachName'];
+    logoUrl: HistoryTeamType['logoUrl'];
 };
 
 type PopulatedHistoryGrandPrixChampionType = Omit<
@@ -28,7 +29,7 @@ type PopulatedHistoryGrandPrixChampionType = Omit<
     'season' | 'teamId'
 > & {
     season?: Pick<SeasonOpsType, 'name'>;
-    teamId?: Pick<HistoryTeamType, 'coachName'>;
+    teamId?: Pick<HistoryTeamType, 'coachName' | 'logoUrl'>;
 };
 
 export type PopulatedFindType =
@@ -63,13 +64,14 @@ historyGrandPrixChampionSchema.static(
                 .populate<PopulatedFindType>({
                     path: 'teamId',
                     model: HistoryTeamModel,
-                    select: 'coachName'
+                    select: 'coachName logoUrl'
                 })
                 .exec();
 
             return documents.map(item => ({
                 seasonName: item.season?.name ?? '',
-                coachName: item.teamId?.coachName ?? ''
+                coachName: item.teamId?.coachName ?? '',
+                logoUrl: item.teamId?.logoUrl ?? ''
             }));
         } catch (error) {
             console.error(

@@ -2,5 +2,7 @@ export {
     getChampionHistory,
     getCurrentChampions,
     getDraftOrder,
-    getLatestResults
+    getDraftOps,
+    getLatestResults,
+    getLatestResultsRound
 } from '@/services/trybuna/trybuna.service';

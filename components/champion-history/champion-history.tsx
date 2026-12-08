@@ -12,7 +12,7 @@ export default function ChampionHistory(props: ChampionHistoryProps) {
 
     return (
         <ContentPanel title={title}>
-            <ul className="grid grid-cols-2 gap-3 text-center text-xs sm:text-sm lg:grid-cols-6 lg:gap-6">
+            <ul className="grid grid-cols-2 gap-3 text-center text-xs text-white sm:text-sm lg:grid-cols-6 lg:gap-6">
                 {entries.map((entry, index) => {
                     const isMegaligaChampion = 'teamName' in entry;
                     const winnerName = isMegaligaChampion
@@ -27,17 +27,11 @@ export default function ChampionHistory(props: ChampionHistoryProps) {
                             <span className="font-semibold">
                                 {entry.seasonName}
                             </span>
-                            {isMegaligaChampion ? (
-                                <TeamIdentity
-                                    teamName={entry.teamName}
-                                    logoUrl={entry.logoUrl}
-                                    layout="history"
-                                />
-                            ) : (
-                                <span className="wrap-anywhere">
-                                    {entry.coachName}
-                                </span>
-                            )}
+                            <TeamIdentity
+                                teamName={winnerName}
+                                logoUrl={entry.logoUrl}
+                                layout="history"
+                            />
                         </li>
                     );
                 })}

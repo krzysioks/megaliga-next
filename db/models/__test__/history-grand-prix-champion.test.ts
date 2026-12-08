@@ -80,7 +80,7 @@ describe('getChampionsHistory', () => {
         ...overrides
     });
 
-    test('Should return populated champions for three seasons from a fresh model registry', async () => {
+    test('Should return champions with archived coach names and team logos from a fresh model registry', async () => {
         const seasons = await SeasonOpsModel.create([
             createSeasonData('2023'),
             createSeasonData('2024'),
@@ -131,19 +131,22 @@ describe('getChampionsHistory', () => {
                 season: seasons[0]._id.toString(),
                 teamId: teams[1]._id.toString(),
                 expectedSeasonName: '2023',
-                expectedCoachName: 'Coach 2023 B'
+                expectedCoachName: 'Coach 2023 B',
+                expectedLogoUrl: 'https://example.com/wolves-2023.png'
             },
             {
                 season: seasons[1]._id.toString(),
                 teamId: teams[2]._id.toString(),
                 expectedSeasonName: '2024',
-                expectedCoachName: 'Coach 2024 A'
+                expectedCoachName: 'Coach 2024 A',
+                expectedLogoUrl: 'https://example.com/falcons-2024.png'
             },
             {
                 season: seasons[2]._id.toString(),
                 teamId: teams[5]._id.toString(),
                 expectedSeasonName: '2025',
-                expectedCoachName: 'Coach 2025 B'
+                expectedCoachName: 'Coach 2025 B',
+                expectedLogoUrl: 'https://example.com/wolves-2025.png'
             }
         ];
 
@@ -170,6 +173,7 @@ describe('getChampionsHistory', () => {
                 expect(champion).toBeDefined();
                 expect(champion?.seasonName).toBe(expected.expectedSeasonName);
                 expect(champion?.coachName).toBe(expected.expectedCoachName);
+                expect(champion?.logoUrl).toBe(expected.expectedLogoUrl);
             });
         });
     });
