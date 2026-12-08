@@ -77,3 +77,5 @@ export const KFN_POINTS = 5;
 
 export const STATISTICS_POINTS_AVERAGE_DECIMALS = 2;
 export const STATISTICS_POINTS_PER_HEAT_DECIMALS = 3;
+
+export const MONGODB_ATLAS_HOST = 'kp-cluster.9wm4hdz.mongodb.net';

@@ -4,6 +4,8 @@ import type { ConnectType } from '@/db/db.types';
 
 import mongoose from 'mongoose';
 
+import { MONGODB_ATLAS_HOST } from '@/db/db.constants';
+
 export class DBClient {
     public connect(): ConnectType {
         if (globalThis.MONGOOSE_CONNECTION_PROMISE) {
@@ -48,6 +50,6 @@ export class DBClient {
             throw new Error('Missing MongoDB configuration.');
         }
 
-        return `mongodb+srv://${username}:${encodeURIComponent(password)}@kp-cluster.9wm4hdz.mongodb.net/${dbName}?appName=KP-cluster`;
+        return `mongodb+srv://${username}:${encodeURIComponent(password)}@${MONGODB_ATLAS_HOST}/${dbName}?appName=KP-cluster`;
     }
 }

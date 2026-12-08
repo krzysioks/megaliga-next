@@ -1,6 +1,7 @@
 import mongoose from 'mongoose';
 
 import { DBClient } from '@/db/db-client';
+import { MONGODB_ATLAS_HOST } from '@/db/db.constants';
 
 jest.mock('mongoose', () => ({
     connect: jest.fn(),
@@ -77,7 +78,7 @@ describe('connect', () => {
 
         await expect(new DBClient().connect()).resolves.toBe(mongoose);
         expect(connect).toHaveBeenCalledWith(
-            'mongodb+srv://production-user:production-password@kp-cluster.9wm4hdz.mongodb.net/production-db?appName=KP-cluster'
+            `mongodb+srv://production-user:production-password@${MONGODB_ATLAS_HOST}/production-db?appName=KP-cluster`
         );
     });
 
