@@ -26,16 +26,15 @@ export default function MobileNavigation() {
             <SheetTrigger asChild>
                 <Button
                     aria-label="Otwórz menu"
-                    className="lg:hidden"
+                    className="text-primary hover:cursor-pointer hover:bg-transparent hover:text-secondary lg:hidden dark:hover:bg-transparent"
                     size="icon"
                     type="button"
                     variant="ghost"
                 >
-                    <Image
-                        src={SITE_ICONS.menu}
-                        alt=""
-                        width={28}
-                        height={28}
+                    <span
+                        aria-hidden="true"
+                        className="size-7 bg-current mask-contain mask-center mask-no-repeat"
+                        style={{ maskImage: `url(${SITE_ICONS.menu})` }}
                     />
                 </Button>
             </SheetTrigger>
