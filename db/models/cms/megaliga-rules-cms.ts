@@ -12,6 +12,7 @@ export const megaligaRulesCmsZodSchema = z.object({
 export type MegaligaRulesCmsType = z.infer<typeof megaligaRulesCmsZodSchema>;
 
 interface MegaligaRulesCmsModelType extends Model<MegaligaRulesCmsType> {
+    getRulesCmsContent: () => Promise<MegaligaRulesCmsType['content'] | null>;
     setRulesCmsContent: (
         content: z.infer<typeof editorJsContentSchema>
     ) => Promise<void>;
@@ -33,6 +34,19 @@ const megaligaRulesCmsSchema = new Schema<
 });
 
 megaligaRulesCmsSchema.static(
+    'getRulesCmsContent',
+    async function getRulesCmsContent() {
+        try {
+            const document = await this.findOne({});
+            return document?.content ?? null;
+        } catch (error) {
+            console.error('Error fetching rules CMS content:', error);
+            throw error;
+        }
+    }
+);
+
+megaligaRulesCmsSchema.static(
     'setRulesCmsContent',
     async function setRulesCmsContent(
         content: z.infer<typeof editorJsContentSchema>
@@ -50,9 +64,9 @@ megaligaRulesCmsSchema.static(
     }
 );
 
-const megaligaRulesCmsModel = model<
+const MegaligaRulesCmsModel = model<
     MegaligaRulesCmsType,
     MegaligaRulesCmsModelType
 >('MegaligaRulesCms', megaligaRulesCmsSchema);
 
-export default megaligaRulesCmsModel;
+export default MegaligaRulesCmsModel;

@@ -61,7 +61,15 @@ Use the explicit revalidation forms above. Keep invalidation in the application 
 
 Invalidation and time based revalidation take effect through subsequent requests. A page reload can request refreshed server data after invalidation, but does not itself invalidate the server cache. Updating an already open tab requires a separate refresh mechanism.
 
-Direct MongoDB imports bypass the application's invalidation. Seed before the first build or page read. For an active deployment, use an authenticated maintenance entry point when available, or wait for the configured revalidation. Follow the [DEV seed instructions](trybuna-dev-seed.md) for that workflow.
+Direct MongoDB imports bypass the application's invalidation. Seed before the first build or page read. For an active deployment, expire the affected tag through the maintenance route. It requires `CACHE_REVALIDATE_TOKEN` and returns 404 when the token is not configured:
+
+```sh
+curl -X POST https://<domain>/api/revalidate \
+  -H "Authorization: Bearer $CACHE_REVALIDATE_TOKEN" \
+  -d public-data
+```
+
+The body is one value from `CACHE_TAGS`. Every public read carries `public-data`, so that tag refreshes all public data. Follow the [DEV seed instructions](trybuna-dev-seed.md) for that workflow.
 
 ## Verification references
 

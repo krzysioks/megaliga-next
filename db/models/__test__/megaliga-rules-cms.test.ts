@@ -39,6 +39,64 @@ describe('Test MegaligaRulesCmsModel methods and static functions', () => {
         ...overrides
     });
 
+    describe('getRulesCmsContent', () => {
+        test('Should log and propagate a database read error', async () => {
+            const databaseError = new Error('Rules CMS database read failed');
+            const databaseRead = jest
+                .spyOn(MegaligaRulesCmsModel.collection, 'findOne')
+                .mockRejectedValueOnce(databaseError);
+
+            try {
+                await expect(
+                    MegaligaRulesCmsModel.getRulesCmsContent()
+                ).rejects.toThrow(databaseError);
+                expect(console.error).toHaveBeenCalledWith(
+                    'Error fetching rules CMS content:',
+                    databaseError
+                );
+            } finally {
+                databaseRead.mockRestore();
+            }
+        });
+
+        test('Should return null if no rules document exists', async () => {
+            await expect(
+                MegaligaRulesCmsModel.getRulesCmsContent()
+            ).resolves.toBeNull();
+        });
+
+        test('Should return the saved Editor.js content without document metadata', async () => {
+            const content = createEditorJsContent();
+            await MegaligaRulesCmsModel.setRulesCmsContent(content);
+
+            await expect(
+                MegaligaRulesCmsModel.getRulesCmsContent()
+            ).resolves.toEqual(content);
+        });
+
+        test('Should return updated content after the existing rules are changed', async () => {
+            await MegaligaRulesCmsModel.setRulesCmsContent(
+                createEditorJsContent()
+            );
+            await MegaligaRulesCmsModel.getRulesCmsContent();
+
+            const updatedContent = createEditorJsContent({
+                blocks: [
+                    {
+                        id: 'updated-rules',
+                        type: 'header',
+                        data: { text: 'Zasady Megaligi', level: 2 }
+                    }
+                ]
+            });
+            await MegaligaRulesCmsModel.setRulesCmsContent(updatedContent);
+
+            await expect(
+                MegaligaRulesCmsModel.getRulesCmsContent()
+            ).resolves.toEqual(updatedContent);
+        });
+    });
+
     describe('setRulesCmsContent', () => {
         test('Should add new document with rules cms content if none exist', async () => {
             const content = createEditorJsContent();
