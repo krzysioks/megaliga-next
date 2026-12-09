@@ -382,7 +382,8 @@ test('Should keep the Trybuna page available when there is no data', async ({
     await expect(main.getByRole('table')).toHaveCount(0);
     await expect(main.locator('[data-slot="skeleton"]')).toHaveCount(0);
     await expect(page.getByRole('contentinfo')).toBeVisible();
-    await page.waitForLoadState('networkidle');
+    // Chromium never reports stale-while-revalidate background revalidations as finished, so networkidle can hang.
+    await page.waitForLoadState('load');
     expect(browserErrors).toEqual([]);
     const serverLog = (await readFile(serverLogPath, 'utf8')).slice(logOffset);
     const serverErrors = serverLog.split('\n').filter(line => {

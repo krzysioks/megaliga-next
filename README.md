@@ -38,6 +38,9 @@ The suite runs Chrome for Testing, Firefox and WebKit
 (Safari engine coverage) at desktop and mobile widths. To run one browser and
 viewport, use `npm run test:e2e -- --project=firefox-mobile`.
 
+The Zasady suite uses its own rules fixtures and media. To run it across all
+browser projects, use `npm run test:e2e -- tests-e2e/zasady.spec.ts`.
+
 ## CodeGraph
 
 CodeGraph indexes the project for code navigation through Codex or the CLI. To set it up on another machine:
