@@ -15,7 +15,7 @@ These conventions cover shared public data on public pages and the Dashboard. Th
 
 Keep each independently refreshed dataset in its own cache boundary, following the [cache naming rule](../AGENTS.md#cache-boundaries). Declare its lifetime and dependency tags inside that function. The public service read composes the cached reads and handles their errors.
 
-Choose profiles by the dataset's accepted freshness needs. Trybuna uses `halfYear` for current champions and champion histories, `days` for results and generated draft orders, and `minutes` for draft visibility. The reusable `halfYear` profile is configured in [next.config.ts](../next.config.ts). Time based revalidation is a fallback. Mutations invalidate the relevant tags when data changes.
+Choose profiles by the dataset's accepted freshness needs. Trybuna uses `halfYear` for current champions and champion histories, `days` for results and generated draft orders, and `minutes` for draft visibility. Zasady uses `year` for rules CMS content, with a five-minute client stale period, revalidation after 365 days, and expiration after 366 days. The reusable `halfYear` and `year` profiles are configured in [next.config.ts](../next.config.ts). Time based revalidation is a fallback. Mutations invalidate the relevant tags when data changes.
 
 Import shared tags from [CACHE_TAGS](../services/cache/cache.constants.ts). Tag a read with each public dependency that can change its output, including referenced team identities, group labels, season selection, or archived snapshots. Include `publicData` on public cache entries so season rollover can invalidate them together. Latest round metadata depends on the season, while its enclosing results cache also depends on schedules, teams, and groups.
 
@@ -45,6 +45,7 @@ The table below assigns invalidation responsibilities to future writes. The prod
 | Edit group labels or configuration | `groups`, plus `season` when season display configuration changes |
 | Generate, correct, or clear a draft order | `draftOrder` |
 | Open or close either draft window | `draftOps` |
+| Save rules CMS content | `rulesCms` |
 | Archive champion histories | `championHistory`, `historyTeams`, `season` |
 | Correct an archived name or logo | `historyTeams` |
 | Complete a new-season workflow | `publicData` |

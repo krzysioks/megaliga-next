@@ -10,7 +10,7 @@ If the user passes a ticket reference, fetch it from the issue tracker and state
 
 Call the Skill tool with "tdd" where possible, at pre-agreed seams.
 
-Run typechecking regularly, single test files regularly, and the full test suite once at the end.
+Run only the tests related to the area being implemented at each step. For work split into multiple implementation steps, run the full test suite once after all steps are implemented. Run typechecking and focused checks regularly as useful.
 
 Once done, call the Skill tool with "code-review" to review the work.
 

@@ -17,6 +17,11 @@ const nextConfig: NextConfig = {
             stale: 300,
             revalidate: 180 * 24 * 60 * 60,
             expire: 365 * 24 * 60 * 60
+        },
+        year: {
+            stale: 300,
+            revalidate: 365 * 24 * 60 * 60,
+            expire: 366 * 24 * 60 * 60
         }
     },
     async rewrites() {

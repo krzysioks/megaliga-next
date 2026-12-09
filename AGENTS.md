@@ -79,6 +79,8 @@ Apply these before any of the pattern rules below. They decide _whether_ and _ho
 
 ## Unit test rules
 
+- During multi-step implementation work, run only tests related to the area changed in the current step. Run the full test suite once after all planned steps are implemented.
+
 - Model test suites cover the model's custom static functions and instance methods. Exercise validation and database utilities through the model functions that use them; do not test those utilities directly in model suites.
 - Group tests in one `describe` section per function or method, named after that function or method. Remove standalone cases that have no particular model function to test.
 - Cover every outcome of each function or method, including each explicit error and distinct return path. Put error cases first and successful paths last; assert the expected error message when the function defines one.
