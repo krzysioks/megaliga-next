@@ -15,8 +15,7 @@ export const SITE_PAGES = {
     trybuna: {
         href: '/trybuna',
         title: 'Trybuna',
-        description:
-            'Aktualności i ogłoszenia z żużlowej ligi fantasy Megaliga.'
+        description: 'Aktualności żużlowej ligi fantasy Megaliga.'
     },
     zasady: {
         href: '/zasady',
