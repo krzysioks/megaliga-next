@@ -6,7 +6,7 @@ These layout conventions cover public pages and the Dashboard. The admin panel w
 
 Reuse the shadcn/ui components in [`components/ui`](../components/ui) for controls they already cover. Use the shared [`Button`](../components/ui/button.tsx) for actions, including icon buttons and form submissions. Use Next.js `Link` for navigation and native semantic elements such as `<header>` and `<main>` for page structure.
 
-For public data widgets, reuse [ContentPanel](../components/content-panel) for the panel surface and heading, [TeamIdentity](../components/team-identity) for team names and logos, [MatchResults](../components/match-results) for scores, and [DraftOrderTable](../components/draft-order-table) for draft rows. Fetch their data through server data fetchers and pass it as props.
+For public data widgets, reuse [ContentPanel](../components/content-panel) for the panel surface and heading, [TeamIdentity](../components/team-identity) for team names and logos, [MatchResults](../components/match-results) for scores, and [MegaligaTable](../components/megaliga-table) for draft and standings tables. Fetch their data through server data fetchers and pass it as props.
 
 ## Responsive layout
 

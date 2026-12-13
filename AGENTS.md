@@ -31,7 +31,7 @@ Follow the [UX system](docs/ux-system.md) when choosing UI controls or changing 
 - Define hooks and functions in baton files using arrow function notation.
 - When a component fetches its own data on the server, put that work in `<component>-data-fetcher.tsx`. Pass the fetched data to the component through props.
 - When a loading fallback is needed, place it in `<component>-skeleton.tsx`. Wrap the data fetcher in `<component>-suspense.tsx` using React `Suspense` and that skeleton.
-- Add an `index.ts` that exports the component's intended public entry point. Consumers should import from the component folder.
+- Export the component's public entry point from `index.ts` and import it from the component folder. Import types directly from `<component>.types.ts`.
 - Add supporting files only when the component needs them. Keep server and client boundaries explicit with `server-only` and `use client` where applicable.
 
 ## Code quality principles

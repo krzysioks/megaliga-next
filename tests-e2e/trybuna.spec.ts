@@ -232,6 +232,10 @@ test('Should show both Megaliga draft orders when the Megaliga draft is open', a
     });
     await expect(dolce).toBeVisible();
     await expect(gabbana).toBeVisible();
+    await expect(dolce.getByRole('columnheader')).toHaveText([
+        'kolejność',
+        'drużyna'
+    ]);
     await expect(dolce.getByRole('row').nth(1).getByRole('cell')).toHaveText([
         '1',
         'Copper Lions'

@@ -1,7 +1,8 @@
 import type { TrybunaDraftOrderProps } from '@/components/trybuna-draft-order/trybuna-draft-order.types';
 
 import { ContentPanel } from '@/components/content-panel';
-import { DraftOrderTable } from '@/components/draft-order-table';
+import { MegaligaTable } from '@/components/megaliga-table';
+import { DRAFT_ORDER_COLUMNS } from '@/components/trybuna-draft-order/trybuna-draft-order.constants';
 import { cn } from '@/utils/utils';
 
 export default function TrybunaDraftOrder(props: TrybunaDraftOrderProps) {
@@ -42,9 +43,14 @@ export default function TrybunaDraftOrder(props: TrybunaDraftOrderProps) {
                                     isPlayoff && 'mx-auto w-full max-w-md'
                                 )}
                             >
-                                <DraftOrderTable
+                                <MegaligaTable
                                     label={title}
-                                    rows={order.rows}
+                                    columns={DRAFT_ORDER_COLUMNS}
+                                    rows={order.rows.map(row => ({
+                                        id: row.draftOrder,
+                                        cells: row
+                                    }))}
+                                    scrollBody
                                 />
                             </div>
                         </ContentPanel>
