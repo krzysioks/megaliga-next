@@ -58,6 +58,7 @@ beforeEach(async () => {
         draw: index % 3,
         defeat: 10 + index,
         balance: 120 - index,
+        totalScore: 820 - index * 13,
         points: 36 - index,
         ligueGroupsId: ligueGroupId
     }));
@@ -70,6 +71,12 @@ afterAll(async () => {
 
 describe('Test StandingsModel methods and static functions', () => {
     describe('getStandings', () => {
+        test('Should throw error if no standings fetched from db', async () => {
+            await expect(StandingsModel.getStandings()).rejects.toThrow(
+                'Standings not found'
+            );
+        });
+
         test('Should return standings for 12 teams', async () => {
             await StandingsModel.create(standingsToCreate);
 
@@ -94,6 +101,9 @@ describe('Test StandingsModel methods and static functions', () => {
                 expect(fetchedStanding?.draw).toBe(expectedStanding.draw);
                 expect(fetchedStanding?.defeat).toBe(expectedStanding.defeat);
                 expect(fetchedStanding?.balance).toBe(expectedStanding.balance);
+                expect(fetchedStanding?.totalScore).toBe(
+                    expectedStanding.totalScore
+                );
                 expect(fetchedStanding?.points).toBe(expectedStanding.points);
                 expect(fetchedStanding?.ligueGroupsId).toBe(
                     expectedStanding.ligueGroupsId
@@ -102,12 +112,6 @@ describe('Test StandingsModel methods and static functions', () => {
                 expect(fetchedStanding?.teamName).toBe(seededUser?.teamName);
                 expect(fetchedStanding?.logoUrl).toBe(seededUser?.logoUrl);
             });
-        });
-
-        test('Should throw error if no standings fetched from db', async () => {
-            await expect(StandingsModel.getStandings()).rejects.toThrow(
-                'Standings not found'
-            );
         });
 
         test('Should return standings sorted by place ascending regardless of insertion order', async () => {
@@ -121,47 +125,13 @@ describe('Test StandingsModel methods and static functions', () => {
         });
     });
 
-    test('Should return standings for 12 teams', async () => {
-        await StandingsModel.create(standingsToCreate);
-
-        const standings: StandingsReturnType[] =
-            await StandingsModel.getStandings();
-        expect(standings).toHaveLength(12);
-
-        standingsToCreate.forEach(expectedStanding => {
-            const seededUser = createdUsers.find(
-                user => user._id.toString() === expectedStanding.userId
-            );
-
-            expect(seededUser).toBeDefined();
-
-            const fetchedStanding = standings.find(
-                standing => standing.place === expectedStanding.place
-            );
-
-            expect(fetchedStanding).toBeDefined();
-            expect(fetchedStanding?.played).toBe(expectedStanding.played);
-            expect(fetchedStanding?.wins).toBe(expectedStanding.wins);
-            expect(fetchedStanding?.draw).toBe(expectedStanding.draw);
-            expect(fetchedStanding?.defeat).toBe(expectedStanding.defeat);
-            expect(fetchedStanding?.balance).toBe(expectedStanding.balance);
-            expect(fetchedStanding?.points).toBe(expectedStanding.points);
-            expect(fetchedStanding?.ligueGroupsId).toBe(
-                expectedStanding.ligueGroupsId
-            );
-            expect(fetchedStanding?.userId).toBe(expectedStanding.userId);
-            expect(fetchedStanding?.teamName).toBe(seededUser?.teamName);
-            expect(fetchedStanding?.logoUrl).toBe(seededUser?.logoUrl);
-        });
-    });
-
-    test('Should throw error if no standings fetched from db', async () => {
-        await expect(StandingsModel.getStandings()).rejects.toThrow(
-            'Standings not found'
-        );
-    });
-
     describe('getStandingsForHistory', () => {
+        test('Should throw error if no standings fetched from db', async () => {
+            await expect(
+                StandingsModel.getStandingsForHistory()
+            ).rejects.toThrow('Standings not found');
+        });
+
         test('Should return history standings for 12 teams with team, coach and group name populated', async () => {
             await StandingsModel.create(standingsToCreate);
 
@@ -186,17 +156,14 @@ describe('Test StandingsModel methods and static functions', () => {
                 expect(fetchedStanding?.draw).toBe(expectedStanding.draw);
                 expect(fetchedStanding?.defeat).toBe(expectedStanding.defeat);
                 expect(fetchedStanding?.balance).toBe(expectedStanding.balance);
+                expect(fetchedStanding?.totalScore).toBe(
+                    expectedStanding.totalScore
+                );
                 expect(fetchedStanding?.points).toBe(expectedStanding.points);
                 expect(fetchedStanding?.ligueGroupName).toBe('dolce');
                 expect(fetchedStanding?.teamName).toBe(seededUser?.teamName);
                 expect(fetchedStanding?.coachName).toBe(seededUser?.coachName);
             });
-        });
-
-        test('Should throw error if no standings fetched from db', async () => {
-            await expect(
-                StandingsModel.getStandingsForHistory()
-            ).rejects.toThrow('Standings not found');
         });
 
         test('Should return standings sorted by place ascending regardless of insertion order', async () => {

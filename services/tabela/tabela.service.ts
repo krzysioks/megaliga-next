@@ -1,0 +1,159 @@
+import 'server-only';
+
+import type { StandingsReturnType } from '@/db/models/standings';
+import type {
+    TabelaPlayoffBracketType,
+    TabelaPlayoffMatchupType,
+    TabelaPlayoffStageType,
+    TabelaStandingsRowType
+} from '@/services/tabela/tabela.types';
+
+import { cacheLife, cacheTag } from 'next/cache';
+
+import { DBClient } from '@/db/db-client';
+import SchedulePlayoffModel from '@/db/models/games/schedule-playoff';
+import SeasonOpsModel from '@/db/models/season-ops';
+import StandingsModel from '@/db/models/standings';
+import { CACHE_TAGS } from '@/services/cache/cache.constants';
+import {
+    PLAYOFF_STAGE_ROUNDS,
+    STANDINGS_NOT_FOUND
+} from '@/services/tabela/tabela.constants';
+import { resolvePlayoffResult } from '@/services/tabela/tabela.utils';
+
+const dbClient = new DBClient();
+
+async function getCachedMegaligaStandings(): Promise<TabelaStandingsRowType[]> {
+    'use cache';
+
+    cacheLife('days');
+    cacheTag(
+        CACHE_TAGS.publicData,
+        CACHE_TAGS.season,
+        CACHE_TAGS.teams,
+        CACHE_TAGS.standings
+    );
+    await dbClient.connect();
+
+    let standings: StandingsReturnType[];
+    try {
+        standings = await StandingsModel.getStandings();
+    } catch (error) {
+        if (error instanceof Error && error.message === STANDINGS_NOT_FOUND) {
+            return [];
+        }
+
+        throw error;
+    }
+
+    return standings.map(row => {
+        return {
+            userId: row.userId?.toString() ?? '',
+            teamName: row.teamName,
+            place: row.place,
+            played: row.played,
+            wins: row.wins,
+            draw: row.draw,
+            defeat: row.defeat,
+            balance: row.balance,
+            points: row.points,
+            totalScore: row.totalScore
+        };
+    });
+}
+
+export async function getMegaligaStandings(): Promise<
+    TabelaStandingsRowType[]
+> {
+    try {
+        return await getCachedMegaligaStandings();
+    } catch (error) {
+        console.error('Error fetching Megaliga standings:', error);
+        return [];
+    }
+}
+
+async function getCachedPlayoffStage(
+    stage: TabelaPlayoffStageType
+): Promise<TabelaPlayoffMatchupType[]> {
+    'use cache';
+
+    cacheLife('days');
+    cacheTag(
+        CACHE_TAGS.publicData,
+        CACHE_TAGS.season,
+        CACHE_TAGS.teams,
+        CACHE_TAGS.playoffSchedule
+    );
+    await dbClient.connect();
+
+    const [matchups, season] = await Promise.all([
+        SchedulePlayoffModel.getScheduleByStage(stage),
+        SeasonOpsModel.findOne({ isCurrentSeason: true })
+            .select('isScoreCalculatdedPlayoff')
+            .lean()
+            .exec()
+    ]);
+    const legsPublished = PLAYOFF_STAGE_ROUNDS[stage].map(round => {
+        return season?.isScoreCalculatdedPlayoff?.[round] === true;
+    });
+
+    return matchups
+        .map(({ id, matchupOne, matchupTwo }) => {
+            const result = legsPublished.every(Boolean)
+                ? resolvePlayoffResult({
+                      firstLeg: matchupOne,
+                      secondLeg: matchupTwo
+                  })
+                : null;
+            const firstGame = legsPublished[0] ? matchupOne : null;
+
+            return {
+                id: id.toString(),
+                teamOne: {
+                    ...matchupOne.teamOne,
+                    score:
+                        result?.teamOneScore ?? firstGame?.teamOne.score ?? null
+                },
+                teamTwo: {
+                    ...matchupOne.teamTwo,
+                    score:
+                        result?.teamTwoScore ?? firstGame?.teamTwo.score ?? null
+                },
+                winner: result?.winner ?? null
+            };
+        })
+        .sort((first, second) => {
+            return (
+                Math.min(first.teamOne.seed, first.teamTwo.seed) -
+                Math.min(second.teamOne.seed, second.teamTwo.seed)
+            );
+        });
+}
+
+async function getPlayoffStage(stage: TabelaPlayoffStageType) {
+    try {
+        return await getCachedPlayoffStage(stage);
+    } catch (error) {
+        console.error(`Error fetching Tabela playoff stage ${stage}:`, error);
+        return null;
+    }
+}
+
+export async function getPlayoffBracket(): Promise<TabelaPlayoffBracketType> {
+    const [semifinals, finals, thirdPlaceMatchups] = await Promise.all([
+        getPlayoffStage('semifinal'),
+        getPlayoffStage('final'),
+        getPlayoffStage('3rdplace')
+    ]);
+    const final = finals?.[0] ?? null;
+    const winner = final?.winner ? final[final.winner] : null;
+    return {
+        semifinals: semifinals ?? [],
+        final,
+        thirdPlace: thirdPlaceMatchups?.[0] ?? null,
+        champion: winner
+            ? { teamName: winner.teamName, logoUrl: winner.logoUrl }
+            : null
+    };
+}

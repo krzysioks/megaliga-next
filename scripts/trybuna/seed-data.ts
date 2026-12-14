@@ -44,7 +44,13 @@ import LigueGroupsModel, {
     ligueGroupsZodSchema
 } from '@/db/models/ligue-groups';
 import SeasonOpsModel, { seasonOpsZodSchema } from '@/db/models/season-ops';
+import StandingsModel, { StandingsZodSchema } from '@/db/models/standings';
 import UserModel, { userZodSchema } from '@/db/models/user';
+import {
+    LEGACY_STANDINGS_GROUP_IDS,
+    STANDINGS_DRAW_POINTS,
+    STANDINGS_WIN_POINTS
+} from '@/scripts/trybuna/seed-data.constants';
 import { toBlobImagePath } from '@/utils/blob-image.utils';
 
 const legacyId = z.string().regex(/^\d+(?::\d+)?$/);
@@ -168,6 +174,7 @@ export const fixtureCollections = {
     users: UserModel.collection.name,
     seasons: SeasonOpsModel.collection.name,
     groups: LigueGroupsModel.collection.name,
+    standings: StandingsModel.collection.name,
     history: HistoryModel.collection.name,
     historyTeams: HistoryTeamModel.collection.name,
     historyChampionCollections: [
@@ -180,6 +187,7 @@ export const fixtureCollections = {
         DraftOpsModel.collection.name,
         ScheduleModel.collection.name,
         SchedulePlayoffModel.collection.name,
+        StandingsModel.collection.name,
         ...Object.values(DRAFT_MODELS).map(([model]) => model.collection.name)
     ]
 };
@@ -229,6 +237,70 @@ function assertUnique(values: string[], label: string) {
     if (new Set(values).size !== values.length) {
         throw new Error(`Duplicate ${label} in the baseline`);
     }
+}
+
+function calculateStandings(baseline: BaselineType) {
+    const rows = new Map(
+        baseline.teams
+            .filter(team => LEGACY_STANDINGS_GROUP_IDS.has(team.groupName))
+            .map(team => {
+                const row = {
+                    sourceId: team.sourceId,
+                    groupSourceId: team.groupName,
+                    played: 0,
+                    wins: 0,
+                    draw: 0,
+                    defeat: 0,
+                    balance: 0,
+                    points: 0,
+                    totalScore: 0
+                };
+                return [team.sourceId, row] as const;
+            })
+    );
+
+    for (const match of baseline.matches) {
+        const { userOneScore } = match;
+        if (userOneScore === undefined) {
+            continue;
+        }
+
+        const userTwoScore = match.userTwoScore ?? 0;
+        for (const [userId, ownScore, opponentScore] of [
+            [match.userOneId, userOneScore, userTwoScore],
+            [match.userTwoId, userTwoScore, userOneScore]
+        ] as const) {
+            const row = rows.get(userId);
+            if (!row) {
+                continue;
+            }
+
+            row.played += 1;
+            row.totalScore += ownScore;
+            if (ownScore === opponentScore) {
+                row.draw += 1;
+                row.points += STANDINGS_DRAW_POINTS;
+                continue;
+            }
+
+            row.balance += ownScore - opponentScore;
+            if (ownScore > opponentScore) {
+                row.wins += 1;
+                row.points += STANDINGS_WIN_POINTS;
+            } else {
+                row.defeat += 1;
+            }
+        }
+    }
+
+    return [...rows.values()].sort((first, second) => {
+        return (
+            second.points - first.points ||
+            second.balance - first.balance ||
+            second.totalScore - first.totalScore ||
+            Number(first.sourceId) - Number(second.sourceId)
+        );
+    });
 }
 
 function getPublication(baseline: BaselineType, year: number) {
@@ -466,6 +538,28 @@ export function buildSeedCollections(
             SchedulePlayoffModel,
             schedulePlayoffZodSchema,
             baseline.playoffMatches.map(schedule)
+        ),
+        buildFixtureCollection(
+            StandingsModel,
+            StandingsZodSchema,
+            calculateStandings(baseline).map(
+                ({ groupSourceId, ...row }, index) => {
+                    return {
+                        ...row,
+                        place: index + 1,
+                        userId: resolveFixtureReference(
+                            fixtureCollections.users,
+                            row.sourceId,
+                            `Standings ${row.sourceId}.userId`
+                        ),
+                        ligueGroupsId: resolveFixtureReference(
+                            fixtureCollections.groups,
+                            groupSourceId,
+                            `Standings ${row.sourceId}.ligueGroupsId`
+                        )
+                    };
+                }
+            )
         ),
         buildFixtureCollection(
             SeasonOpsModel,

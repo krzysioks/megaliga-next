@@ -421,6 +421,18 @@ async function run() {
                         collection.documents.length
                     ])
                 ),
+                ...(command === 'preview' && {
+                    standings: collections
+                        .find(
+                            collection =>
+                                collection.name === fixtureCollections.standings
+                        )
+                        ?.documents.map(
+                            ({ place, points, balance, totalScore }) => {
+                                return { place, points, balance, totalScore };
+                            }
+                        )
+                }),
                 publishedRounds: {
                     regularSeason: Object.keys(dates.regularSeason).map(Number),
                     playoff: Object.keys(dates.playoff).map(Number)

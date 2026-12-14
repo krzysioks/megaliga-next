@@ -2,7 +2,7 @@
 
 The seed imports the sample data used by Trybuna. It includes the current
 champions and their histories, the regular-season and playoff schedules and
-saved totals, and the draft configuration and orders.
+saved totals, current standings, and the draft configuration and orders.
 
 ## Prepare and review the baseline
 
@@ -20,8 +20,9 @@ npm run seed:trybuna -- preview
 
 The converter saves `baseline.json`, `logos.json`, and the prepared WebP files
 in `docs/plans/trybuna-dev/`. Keep that directory local. It contains user emails
-from the export. Preview reports counts, reference and image issues, and
-publication coverage without printing account data or connecting to a service.
+from the export. Preview reports counts, reference and image issues, publication
+coverage, and standings place, points, balance, and total score without printing
+account data or connecting to a service.
 To reuse the baseline, keep the files and start at preview.
 
 Season, team, and schedule IDs are derived from their source identifiers.
@@ -29,8 +30,10 @@ Publication dates in DEV are synthetic UTC timestamps. The first regular-season
 round gets January 1 at 00:01 in the current season year, and the remaining
 regular-season and playoff rounds advance one minute per round. Each round
 with both scores for every expected team is marked calculated. The sample
-includes match totals for Trybuna. Player statistics require calculation data
-outside this import.
+includes match totals for Trybuna. The seed includes all twelve league teams in
+the current standings and calculates their totals from regular-season matches
+with a first-team score, regardless of publication. Player statistics require
+calculation data outside this import.
 
 ## Upload logos and seed DEV
 
@@ -62,11 +65,11 @@ random password for each new account and stores only the resulting hash.
 Rerunning the seed preserves passwords on existing fixture accounts.
 
 Seed reruns update the records identified by the baseline's IDs and preserve
-unrelated records. The seed stops before writing if a schedule or draft order
-contains rows outside the fixture. Conflicting singletons, current seasons,
-participants, league groups, archived team snapshots, and champion records
-also stop the seed. Review the conflicting data or use a dedicated scenario
-database.
+unrelated records. The seed stops before writing if a schedule, the current
+standings, or a draft order contains rows outside the fixture. Conflicting
+singletons, current seasons, participants, league groups, archived team
+snapshots, and champion records also stop the seed. Review the conflicting
+data or use a dedicated scenario database.
 
 ## Convert logo paths in existing DEV data
 

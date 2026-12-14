@@ -3,6 +3,7 @@ export const CACHE_TAGS = {
     champions: 'champions',
     teams: 'teams',
     season: 'season',
+    standings: 'standings',
     regularSeasonSchedule: 'schedule:regularSeason',
     playoffSchedule: 'schedule:playoff',
     groups: 'groups',

@@ -21,6 +21,8 @@ Import shared tags from [CACHE_TAGS](../services/cache/cache.constants.ts). Tag 
 
 Reuse a cached read when another view needs the same dataset and public contract. Move it into a domain service when that concrete second consumer needs a shared home. Keep the existing Next cache responsible for shared cache fills.
 
+Tabela uses `days` for the regular-season standings and for each playoff stage. The standings read saved rows and depend on `standings`, `teams`, `season`, and `publicData`. Playoff stages depend on `playoffSchedule`, `teams`, `season`, and `publicData`. The public bracket read derives the champion from the cached final.
+
 Prerender public sections from cached service reads using the Node runtime for Mongoose. Supply the build with the intended seeded MongoDB data and image configuration so the initial HTML includes the available content. Keep draft visibility and generated orders in separate cache entries, and resolve visibility on each server render through the public read. Pass the resolved visibility to the order read and its fallback.
 
 ## Future mutation checklist
@@ -40,6 +42,7 @@ The table below assigns invalidation responsibilities to future writes. The prod
 | Edit a current public team name, coach name, or logo | `teams` |
 | Calculate regular-season scores and publish completion | `regularSeasonSchedule`, `season` |
 | Calculate playoff scores and publish completion | `playoffSchedule`, `season` |
+| Update saved standings, including after score publication or correction | `standings` |
 | Correct player scores, set-play admin data, or PN admin data and mark results stale | The affected `regularSeasonSchedule` or `playoffSchedule`, plus `season` |
 | Generate, edit, or remove schedules | The affected `regularSeasonSchedule` or `playoffSchedule` |
 | Edit group labels or configuration | `groups`, plus `season` when season display configuration changes |

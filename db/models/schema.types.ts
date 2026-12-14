@@ -241,11 +241,12 @@ export const placeSchema = z.number().min(1).max(20);
 export const standingSchema = z.object({
     place: placeSchema,
     userId: objectIdSchema, // Reference to  User model, from where we will populate team name
-    played: z.number().min(1).max(20),
+    played: z.number().min(0).max(20),
     wins: z.number().min(0).max(20),
     draw: z.number().min(0).max(20),
     defeat: z.number().min(0).max(20),
     balance: z.number(),
+    totalScore: z.number().min(0),
     points: z.number().min(0).max(70),
     ligueGroupsId: objectIdSchema
 });

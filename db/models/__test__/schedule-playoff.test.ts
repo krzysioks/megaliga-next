@@ -723,6 +723,7 @@ describe('Test SchedulePlayoffModel methods and static functions', () => {
                     draw: index % 3,
                     defeat: 10 + index,
                     balance: 120 - index,
+                    totalScore: 820 - index,
                     points: 36 - index
                 }))
             );
@@ -823,6 +824,7 @@ describe('Test SchedulePlayoffModel methods and static functions', () => {
                 draw: 0,
                 defeat: 10,
                 balance: 120,
+                totalScore: 820,
                 points: 36
             });
 

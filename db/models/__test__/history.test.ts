@@ -437,6 +437,7 @@ describe('Test HistoryModel methods and static functions', () => {
                 draw: 3,
                 defeat: 4,
                 balance: 40,
+                totalScore: 820,
                 points: 48,
                 ligueGroupsId: ligueGroup._id.toString()
             });

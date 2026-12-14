@@ -57,11 +57,12 @@ const StandingsSchema = new Schema<StandingsType, StandingsModelType>({
         ref: 'User',
         required: true
     },
-    played: { type: Number, required: true },
+    played: { type: Number, required: true, min: 0 },
     wins: { type: Number, required: true },
     draw: { type: Number, required: true },
     defeat: { type: Number, required: true },
     balance: { type: Number, required: true },
+    totalScore: { type: Number, required: true, min: 0 },
     points: { type: Number, required: true },
     ligueGroupsId: { type: Types.ObjectId, ref: 'LigueGroups' }
 });
@@ -91,12 +92,12 @@ StandingsSchema.static('getStandings', async function getStandings() {
                 draw: item.draw,
                 defeat: item.defeat,
                 balance: item.balance,
+                totalScore: item.totalScore,
                 points: item.points,
                 ligueGroupsId: item.ligueGroupsId?.toString()
             };
         });
     } catch (error) {
-        console.error('Error fetching standnigs data:', error);
         throw error;
     }
 });
@@ -131,12 +132,12 @@ StandingsSchema.static(
                     draw: item.draw,
                     defeat: item.defeat,
                     balance: item.balance,
+                    totalScore: item.totalScore,
                     points: item.points,
                     ligueGroupName: item.ligueGroupsId?.groupName ?? ''
                 };
             });
         } catch (error) {
-            console.error('Error fetching standings data for history:', error);
             throw error;
         }
     }
