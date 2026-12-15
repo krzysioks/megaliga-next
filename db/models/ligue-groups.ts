@@ -1,6 +1,8 @@
 import { Model, model, Schema } from 'mongoose';
 import { z } from 'zod';
 
+import { REGULAR_SEASON_GROUP_NAMES } from '@/db/db.constants';
+
 // LigueGroups model represents megaliga_ligue_groups table. It should contain only documents, representing groups that are used in given season.
 export const ligueGroupsZodSchema = z.object({
     groupName: z
@@ -22,7 +24,7 @@ const LigueGroupsSchema = new Schema<LigueGroupsType, LigueGroupsModelType>({
 LigueGroupsSchema.static('getLigueGrouspId', async function getLigueGrouspId() {
     try {
         const groups = await this.find({
-            groupName: { $in: ['dolce', 'gabbana'] }
+            groupName: { $in: REGULAR_SEASON_GROUP_NAMES }
         })
             .select('_id')
             .exec();

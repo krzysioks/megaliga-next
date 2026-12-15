@@ -4,6 +4,7 @@ import { hash } from 'bcrypt-ts';
 import { HydratedDocument, model, Model, Schema, Types } from 'mongoose';
 import { z } from 'zod';
 
+import { USERS_NOT_FOUND } from '@/db/db.constants';
 import { LigueGroupsType } from '@/db/models/ligue-groups';
 import {
     nameSchema,
@@ -331,8 +332,9 @@ userSchema.static('addUser', async function addUser(userData: AddUserDataType) {
 });
 
 userSchema.static('getAllUsers', async function getAllUsers() {
+    let userDocuments: PopulatedFindByIdType[];
     try {
-        const userDocuments: PopulatedFindByIdType[] = await this.find({})
+        userDocuments = await this.find({})
             .select(
                 'username coachName teamName logoUrl reachedPlayoff isFirstRoundDraftOrderDraw groupName bio cabinetTrophy'
             )
@@ -341,30 +343,30 @@ userSchema.static('getAllUsers', async function getAllUsers() {
                 select: 'groupName'
             })
             .exec();
-
-        if (!userDocuments.length) {
-            throw new Error(`Users not found`);
-        }
-
-        return userDocuments.map(userDocument => {
-            return {
-                userId: userDocument?._id.toString(),
-                username: userDocument?.username,
-                coachName: userDocument?.coachName,
-                teamName: userDocument?.teamName,
-                logoUrl: userDocument?.logoUrl,
-                reachedPlayoff: userDocument?.reachedPlayoff,
-                isFirstRoundDraftOrderDraw:
-                    userDocument?.isFirstRoundDraftOrderDraw,
-                groupName: userDocument?.groupName?.groupName ?? '',
-                bio: userDocument?.bio ?? '',
-                cabinetTrophy: userDocument?.cabinetTrophy ?? []
-            };
-        });
     } catch (error) {
         console.error('Error fetching users:', error);
         throw error;
     }
+
+    if (!userDocuments.length) {
+        throw new Error(USERS_NOT_FOUND);
+    }
+
+    return userDocuments.map(userDocument => {
+        return {
+            userId: userDocument?._id.toString(),
+            username: userDocument?.username,
+            coachName: userDocument?.coachName,
+            teamName: userDocument?.teamName,
+            logoUrl: userDocument?.logoUrl,
+            reachedPlayoff: userDocument?.reachedPlayoff,
+            isFirstRoundDraftOrderDraw:
+                userDocument?.isFirstRoundDraftOrderDraw,
+            groupName: userDocument?.groupName?.groupName ?? '',
+            bio: userDocument?.bio ?? '',
+            cabinetTrophy: userDocument?.cabinetTrophy ?? []
+        };
+    });
 });
 
 userSchema.static(

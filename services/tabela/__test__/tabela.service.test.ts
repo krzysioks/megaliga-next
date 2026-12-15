@@ -2,6 +2,7 @@ import mongoose from 'mongoose';
 
 import { DBClient } from '@/db/db-client';
 import SchedulePlayoffModel from '@/db/models/games/schedule-playoff';
+import LigueGroupsModel from '@/db/models/ligue-groups';
 import SeasonOpsModel from '@/db/models/season-ops';
 import StandingsModel from '@/db/models/standings';
 import UserModel from '@/db/models/user';
@@ -9,9 +10,9 @@ import { getMegaligaStandings, getPlayoffBracket } from '@/services/tabela';
 
 jest.mock('next/cache', () => ({ cacheLife: jest.fn(), cacheTag: jest.fn() }));
 
-async function seedTeams() {
+async function seedTeams(names = ['Amber', 'Cobalt', 'Copper', 'Indigo']) {
     return UserModel.insertMany(
-        ['Amber', 'Cobalt', 'Copper', 'Indigo'].map(name => {
+        names.map(name => {
             return {
                 username: name.toLowerCase(),
                 teamName: `${name} Speedway`,
@@ -52,6 +53,7 @@ async function clearFixtures() {
         SchedulePlayoffModel.deleteMany(),
         SeasonOpsModel.deleteMany(),
         StandingsModel.deleteMany(),
+        LigueGroupsModel.deleteMany(),
         UserModel.deleteMany()
     ]);
 }
@@ -86,8 +88,57 @@ describe('getMegaligaStandings', () => {
         );
     });
 
-    test('Should return no rows when the current standings are absent', async () => {
+    test('Should log a failed team lookup when standings are absent', async () => {
+        const error = new Error('Temporary team read failure');
+        jest.spyOn(UserModel, 'getAllUsers').mockRejectedValueOnce(error);
+
         await expect(getMegaligaStandings()).resolves.toEqual([]);
+        expect(console.error).toHaveBeenCalledWith(
+            'Error fetching Megaliga standings:',
+            error
+        );
+    });
+
+    test('Should return no rows when standings and teams are both absent', async () => {
+        await expect(getMegaligaStandings()).resolves.toEqual([]);
+        expect(console.error).not.toHaveBeenCalled();
+    });
+
+    test('Should list the twelve league teams in roster order with zero statistics before standings are saved', async () => {
+        const [dolce, gabbana] = await LigueGroupsModel.insertMany([
+            { groupName: 'dolce' },
+            { groupName: 'gabbana' }
+        ]);
+        const teams = await seedTeams([
+            'Zinc', 'Indigo', 'Copper', 'Amber', 'Cobalt', 'Silver',
+            'Ivory', 'Scarlet', 'Teal', 'Jade', 'Violet', 'Gold'
+        ]);
+        await seedTeams(['Unassigned']);
+        await UserModel.updateMany(
+            { _id: { $in: teams.slice(0, 6).map(team => team._id) } },
+            { groupName: dolce._id }
+        );
+        await UserModel.updateMany(
+            { _id: { $in: teams.slice(6).map(team => team._id) } },
+            { groupName: gabbana._id }
+        );
+
+        await expect(getMegaligaStandings()).resolves.toEqual(
+            teams.map((team, index) => {
+                return {
+                    userId: team.id,
+                    teamName: team.teamName,
+                    place: index + 1,
+                    played: 0,
+                    wins: 0,
+                    draw: 0,
+                    defeat: 0,
+                    balance: 0,
+                    points: 0,
+                    totalScore: 0
+                };
+            })
+        );
         expect(console.error).not.toHaveBeenCalled();
     });
 

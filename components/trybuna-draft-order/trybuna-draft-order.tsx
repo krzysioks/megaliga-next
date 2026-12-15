@@ -44,7 +44,7 @@ export default function TrybunaDraftOrder(props: TrybunaDraftOrderProps) {
                                 )}
                             >
                                 <MegaligaTable
-                                    label={title}
+                                    aria-label={title}
                                     columns={DRAFT_ORDER_COLUMNS}
                                     rows={order.rows.map(row => ({
                                         id: row.draftOrder,

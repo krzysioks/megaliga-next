@@ -15,7 +15,7 @@ interface MegaligaTableRowType<ColumnKey extends string> {
 }
 
 export interface MegaligaTableProps<ColumnKey extends string> {
-    label: string;
+    'aria-label'?: string;
     columns: readonly MegaligaTableColumnType<ColumnKey>[];
     rows: readonly MegaligaTableRowType<NoInfer<ColumnKey>>[];
     scrollBody?: boolean;

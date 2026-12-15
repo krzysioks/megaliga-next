@@ -3,7 +3,6 @@ import type { MegaligaTableProps } from '@/components/megaliga-table/megaliga-ta
 import {
     Table,
     TableBody,
-    TableCaption,
     TableCell,
     TableHead,
     TableHeader,
@@ -14,9 +13,11 @@ import { cn } from '@/utils/utils';
 export default function MegaligaTable<ColumnKey extends string>(
     props: MegaligaTableProps<ColumnKey>
 ) {
-    const { label, columns, rows, scrollBody = false } = props;
+    const { 'aria-label': ariaLabel, columns, rows, scrollBody = false } = props;
     const fullTableCellPadding =
-        'px-1 first:pl-2 last:pr-2 lg:px-3 lg:first:pl-3 lg:last:pr-3';
+        'px-1 first:pl-2 last:pr-2 lg:px-3 lg:first:pl-5 lg:last:pr-5';
+    const fullTableCellDivider =
+        'relative after:pointer-events-none after:absolute after:inset-x-0 after:bottom-0 after:border-b after:border-white/50 first:after:left-2 last:after:right-2 lg:first:after:left-4 lg:last:after:right-4 group-last/standings-row:after:hidden';
     const bodyClassName = scrollBody
         ? 'block h-80 scrollbar-panel overflow-y-auto rounded-xl bg-panel-surface px-4 focus-visible:outline-2 focus-visible:outline-ring lg:h-260'
         : '[&_td]:bg-panel-surface [&_tr:first-child>td:first-child]:rounded-tl-xl [&_tr:first-child>td:last-child]:rounded-tr-xl [&_tr:last-child>td:first-child]:rounded-bl-xl [&_tr:last-child>td:last-child]:rounded-br-xl';
@@ -24,17 +25,19 @@ export default function MegaligaTable<ColumnKey extends string>(
         'h-10 hover:bg-transparent',
         scrollBody
             ? 'table w-full table-fixed border-white/50'
-            : '[&:not(:last-child)>td]:border-b [&>td]:border-white/50'
+            : 'group/standings-row border-0 first:h-12 last:h-12'
     );
 
     return (
         <Table
+            aria-label={ariaLabel}
             className={cn(
                 'border-separate border-spacing-0 lg:text-base',
-                scrollBody ? 'block text-sm' : 'text-xs sm:text-sm'
+                scrollBody
+                    ? 'block text-sm'
+                    : 'min-w-72 table-fixed text-xs text-primary sm:text-sm'
             )}
         >
-            <TableCaption className="sr-only">{label}</TableCaption>
             <TableHeader
                 className={cn(
                     '[&_tr]:border-b-0',
@@ -82,7 +85,11 @@ export default function MegaligaTable<ColumnKey extends string>(
                                         className={cn(
                                             scrollBody
                                                 ? 'px-0'
-                                                : fullTableCellPadding,
+                                                : [
+                                                      fullTableCellPadding,
+                                                      'py-0.5 leading-4',
+                                                      fullTableCellDivider
+                                                  ],
                                             column.align === 'right'
                                                 ? 'text-right'
                                                 : 'text-left',

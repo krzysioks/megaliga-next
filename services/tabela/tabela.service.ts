@@ -11,9 +11,11 @@ import type {
 import { cacheLife, cacheTag } from 'next/cache';
 
 import { DBClient } from '@/db/db-client';
+import { REGULAR_SEASON_GROUP_NAMES, USERS_NOT_FOUND } from '@/db/db.constants';
 import SchedulePlayoffModel from '@/db/models/games/schedule-playoff';
 import SeasonOpsModel from '@/db/models/season-ops';
 import StandingsModel from '@/db/models/standings';
+import UserModel from '@/db/models/user';
 import { CACHE_TAGS } from '@/services/cache/cache.constants';
 import {
     PLAYOFF_STAGE_ROUNDS,
@@ -21,7 +23,37 @@ import {
 } from '@/services/tabela/tabela.constants';
 import { resolvePlayoffResult } from '@/services/tabela/tabela.utils';
 
+import '@/db/models/ligue-groups';
+
 const dbClient = new DBClient();
+
+async function getInitialStandings(): Promise<TabelaStandingsRowType[]> {
+    try {
+        const users = await UserModel.getAllUsers();
+        return users
+            .filter(user => REGULAR_SEASON_GROUP_NAMES.includes(user.groupName))
+            .map((user, index) => {
+                return {
+                    userId: user.userId,
+                    teamName: user.teamName,
+                    place: index + 1,
+                    played: 0,
+                    wins: 0,
+                    draw: 0,
+                    defeat: 0,
+                    totalScore: 0,
+                    balance: 0,
+                    points: 0
+                };
+            });
+    } catch (error) {
+        if (error instanceof Error && error.message === USERS_NOT_FOUND) {
+            return [];
+        }
+
+        throw error;
+    }
+}
 
 async function getCachedMegaligaStandings(): Promise<TabelaStandingsRowType[]> {
     'use cache';
@@ -40,7 +72,8 @@ async function getCachedMegaligaStandings(): Promise<TabelaStandingsRowType[]> {
         standings = await StandingsModel.getStandings();
     } catch (error) {
         if (error instanceof Error && error.message === STANDINGS_NOT_FOUND) {
-            return [];
+            cacheTag(CACHE_TAGS.groups);
+            return getInitialStandings();
         }
 
         throw error;
