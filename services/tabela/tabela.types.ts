@@ -24,7 +24,9 @@ export type TabelaPlayoffStageType = SchedulePlayoffType['stage'];
 
 export interface TabelaPlayoffTeamType extends SchedulePlayoffUserDtoType {
     seed: number;
-    score: number | null;
+    firstGameScore: number | null;
+    secondGameScore: number | null;
+    totalScore: number | null;
 }
 
 type TabelaPlayoffWinnerType = 'teamOne' | 'teamTwo';

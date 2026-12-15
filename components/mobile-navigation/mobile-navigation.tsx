@@ -102,7 +102,7 @@ export default function MobileNavigation() {
                                                 size={16}
                                             />
                                         </summary>
-                                        <div className="space-y-4 py-2 pl-6 text-sm normal-case">
+                                        <div className="space-y-4 py-2 pl-6 text-sm">
                                             {item.sections.map(section => {
                                                 const title =
                                                     'title' in section

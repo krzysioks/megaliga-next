@@ -43,12 +43,21 @@ export default async function StandingsPage(props: StandingsPageProps) {
     return (
         <div
             className={cn(
-                'mx-auto flex w-full flex-col gap-6 lg:gap-8',
-                isMegaliga && 'max-w-xl'
+                'mx-auto flex w-full flex-col',
+                isMegaliga
+                    ? 'max-w-xl gap-6 lg:gap-8'
+                    : '-mt-4 gap-5 lg:-mt-8 lg:gap-14'
             )}
         >
-            <PageHeading className="self-center rounded-xl bg-panel-surface px-8 py-2 text-base sm:text-base">
-                {title}
+            <PageHeading
+                className={cn(
+                    'self-center rounded-xl bg-panel-surface py-2',
+                    isMegaliga
+                        ? 'px-8 text-base lowercase sm:text-base'
+                        : 'px-3 text-sm font-semibold sm:text-sm lg:px-5'
+                )}
+            >
+                {isMegaliga ? title : 'tabela - playoff'}
             </PageHeading>
             {isMegaliga ? (
                 <MegaligaStandingsSuspense />

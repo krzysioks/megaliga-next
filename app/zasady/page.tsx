@@ -15,7 +15,7 @@ export function generateMetadata(): Metadata {
 export default function Page() {
     return (
         <div className="flex flex-col gap-6 lg:gap-8">
-            <PageHeading className="self-center rounded-xl bg-panel-surface px-8 py-2 text-base sm:text-base">
+            <PageHeading className="self-center rounded-xl bg-panel-surface px-8 py-2 text-base lowercase sm:text-base">
                 {title}
             </PageHeading>
             <ZasadyContentSuspense />

@@ -9,6 +9,19 @@ import trophy from '@/public/pucharGP.png';
 export default function ChampionCard(props: ChampionCardProps) {
     const { title } = props;
 
+    if ('teamName' in props && props.compact) {
+        return (
+            <section className="w-fit max-w-full rounded-xl bg-panel-surface p-2.5 text-center text-xs leading-4 font-semibold text-primary">
+                <TeamIdentity
+                    layout="compactChampion"
+                    title={title}
+                    teamName={props.teamName}
+                    logoUrl={props.logoUrl}
+                />
+            </section>
+        );
+    }
+
     return (
         <ContentPanel
             title={title}

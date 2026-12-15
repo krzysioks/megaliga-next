@@ -209,8 +209,8 @@ describe('getPlayoffBracket', () => {
         expect(console.error).not.toHaveBeenCalled();
     });
 
-    test('Should show published leg scores before the final aggregate and restore them when the return result is withdrawn', async () => {
-        const { season } = await seedPlayoffFinal();
+    test('Should show each published game independently and clear the total when either round is withdrawn', async () => {
+        const { season, firstLeg } = await seedPlayoffFinal();
         await season.updateOne({
             $set: {
                 'isScoreCalculatdedPlayoff.3': false,
@@ -218,11 +218,28 @@ describe('getPlayoffBracket', () => {
             }
         });
 
-        expect((await getPlayoffBracket()).final).toMatchObject({
-            teamOne: { score: null },
-            teamTwo: { score: null },
+        const unpublished = await getPlayoffBracket();
+        expect(unpublished.final).toEqual({
+            id: firstLeg.id,
+            teamOne: {
+                teamName: 'Amber Speedway',
+                logoUrl: '/media/logos/amber.webp',
+                seed: 3,
+                firstGameScore: null,
+                secondGameScore: null,
+                totalScore: null
+            },
+            teamTwo: {
+                teamName: 'Cobalt Speedway',
+                logoUrl: '/media/logos/cobalt.webp',
+                seed: 1,
+                firstGameScore: null,
+                secondGameScore: null,
+                totalScore: null
+            },
             winner: null
         });
+        expect(unpublished.champion).toBeNull();
 
         await SeasonOpsModel.setRoundScoreCalculationDate(
             season._id,
@@ -231,8 +248,16 @@ describe('getPlayoffBracket', () => {
         );
         const pending = await getPlayoffBracket();
         expect(pending.final).toMatchObject({
-            teamOne: { score: 43 },
-            teamTwo: { score: 59 },
+            teamOne: {
+                firstGameScore: 43,
+                secondGameScore: null,
+                totalScore: null
+            },
+            teamTwo: {
+                firstGameScore: 59,
+                secondGameScore: null,
+                totalScore: null
+            },
             winner: null
         });
         expect(pending.champion).toBeNull();
@@ -244,8 +269,16 @@ describe('getPlayoffBracket', () => {
         );
         const decided = await getPlayoffBracket();
         expect(decided.final).toMatchObject({
-            teamOne: { score: 104 },
-            teamTwo: { score: 104 },
+            teamOne: {
+                firstGameScore: 43,
+                secondGameScore: 61,
+                totalScore: 104
+            },
+            teamTwo: {
+                firstGameScore: 59,
+                secondGameScore: 45,
+                totalScore: 104
+            },
             winner: 'teamTwo'
         });
         expect(decided.champion?.teamName).toBe('Cobalt Speedway');
@@ -254,6 +287,28 @@ describe('getPlayoffBracket', () => {
         const withdrawn = await getPlayoffBracket();
         expect(withdrawn.final).toEqual(pending.final);
         expect(withdrawn.champion).toBeNull();
+
+        await SeasonOpsModel.setRoundScoreCalculationDate(
+            season._id,
+            4,
+            'playoff'
+        );
+        await SeasonOpsModel.invalidateScoreCalculationByRound(3, 'playoff');
+        const secondGameOnly = await getPlayoffBracket();
+        expect(secondGameOnly.final).toMatchObject({
+            teamOne: {
+                firstGameScore: null,
+                secondGameScore: 61,
+                totalScore: null
+            },
+            teamTwo: {
+                firstGameScore: null,
+                secondGameScore: 45,
+                totalScore: null
+            },
+            winner: null
+        });
+        expect(secondGameOnly.champion).toBeNull();
     });
 
     test('Should keep a matchup undecided when a leg score is missing', async () => {
@@ -261,7 +316,19 @@ describe('getPlayoffBracket', () => {
         await secondLeg.updateOne({ $unset: { userTwoScore: 1 } });
 
         const bracket = await getPlayoffBracket();
-        expect(bracket.final?.winner).toBeNull();
+        expect(bracket.final).toMatchObject({
+            teamOne: {
+                firstGameScore: 43,
+                secondGameScore: 61,
+                totalScore: null
+            },
+            teamTwo: {
+                firstGameScore: 59,
+                secondGameScore: null,
+                totalScore: null
+            },
+            winner: null
+        });
         expect(bracket.champion).toBeNull();
     });
 
@@ -270,7 +337,19 @@ describe('getPlayoffBracket', () => {
         await secondLeg.updateOne({ $set: { userOneScore: 0 } });
 
         const bracket = await getPlayoffBracket();
-        expect(bracket.final?.winner).toBeNull();
+        expect(bracket.final).toMatchObject({
+            teamOne: {
+                firstGameScore: 43,
+                secondGameScore: 0,
+                totalScore: null
+            },
+            teamTwo: {
+                firstGameScore: 59,
+                secondGameScore: 45,
+                totalScore: null
+            },
+            winner: null
+        });
         expect(bracket.champion).toBeNull();
     });
 
@@ -310,12 +389,16 @@ describe('getPlayoffBracket', () => {
                 teamOne: {
                     teamName: 'Amber Speedway',
                     seed: fixture.one,
-                    score: 104
+                    firstGameScore: 43,
+                    secondGameScore: 61,
+                    totalScore: 104
                 },
                 teamTwo: {
                     teamName: 'Cobalt Speedway',
                     seed: fixture.two,
-                    score: 104
+                    firstGameScore: 59,
+                    secondGameScore: 45,
+                    totalScore: 104
                 },
                 winner: fixture.winner
             });
@@ -333,8 +416,18 @@ describe('getPlayoffBracket', () => {
 
         const bracket = await getPlayoffBracket();
         expect(bracket.final).toMatchObject({
-            teamOne: { seed: 3, score: 108 },
-            teamTwo: { seed: 1, score: 104 },
+            teamOne: {
+                seed: 3,
+                firstGameScore: 43,
+                secondGameScore: 65,
+                totalScore: 108
+            },
+            teamTwo: {
+                seed: 1,
+                firstGameScore: 59,
+                secondGameScore: 45,
+                totalScore: 104
+            },
             winner: 'teamOne'
         });
         expect(bracket.champion?.teamName).toBe('Amber Speedway');
@@ -406,19 +499,49 @@ describe('getPlayoffBracket', () => {
         const bracket = await getPlayoffBracket();
         expect(bracket.semifinals).toMatchObject([
             {
-                teamOne: { teamName: 'Amber Speedway', score: 115 },
-                teamTwo: { teamName: 'Indigo Speedway', score: 100 },
+                teamOne: {
+                    teamName: 'Amber Speedway',
+                    firstGameScore: 51,
+                    secondGameScore: 64,
+                    totalScore: 115
+                },
+                teamTwo: {
+                    teamName: 'Indigo Speedway',
+                    firstGameScore: 54,
+                    secondGameScore: 46,
+                    totalScore: 100
+                },
                 winner: 'teamOne'
             },
             {
-                teamOne: { teamName: 'Cobalt Speedway', score: 102 },
-                teamTwo: { teamName: 'Copper Speedway', score: 105 },
+                teamOne: {
+                    teamName: 'Cobalt Speedway',
+                    firstGameScore: 60,
+                    secondGameScore: 42,
+                    totalScore: 102
+                },
+                teamTwo: {
+                    teamName: 'Copper Speedway',
+                    firstGameScore: 45,
+                    secondGameScore: 60,
+                    totalScore: 105
+                },
                 winner: 'teamTwo'
             }
         ]);
         expect(bracket.thirdPlace).toMatchObject({
-            teamOne: { teamName: 'Indigo Speedway', score: 110 },
-            teamTwo: { teamName: 'Cobalt Speedway', score: 97 },
+            teamOne: {
+                teamName: 'Indigo Speedway',
+                firstGameScore: 56,
+                secondGameScore: 54,
+                totalScore: 110
+            },
+            teamTwo: {
+                teamName: 'Cobalt Speedway',
+                firstGameScore: 48,
+                secondGameScore: 49,
+                totalScore: 97
+            },
             winner: 'teamOne'
         });
     });

@@ -2,6 +2,7 @@ interface TeamChampionCardProps {
     title: string;
     teamName: string;
     logoUrl: string;
+    compact?: boolean;
 }
 
 interface GrandPrixChampionCardProps {

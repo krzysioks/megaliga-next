@@ -127,31 +127,40 @@ async function getCachedPlayoffStage(
             .lean()
             .exec()
     ]);
-    const legsPublished = PLAYOFF_STAGE_ROUNDS[stage].map(round => {
-        return season?.isScoreCalculatdedPlayoff?.[round] === true;
-    });
+    const [firstRound, secondRound] = PLAYOFF_STAGE_ROUNDS[stage];
+    const publishedRounds = season?.isScoreCalculatdedPlayoff;
+    const isFirstGamePublished = publishedRounds?.[firstRound] === true;
+    const isSecondGamePublished = publishedRounds?.[secondRound] === true;
 
     return matchups
         .map(({ id, matchupOne, matchupTwo }) => {
-            const result = legsPublished.every(Boolean)
-                ? resolvePlayoffResult({
-                      firstLeg: matchupOne,
-                      secondLeg: matchupTwo
-                  })
-                : null;
-            const firstGame = legsPublished[0] ? matchupOne : null;
+            const firstGame = isFirstGamePublished ? matchupOne : null;
+            const secondGame = isSecondGamePublished ? matchupTwo : null;
+            const result =
+                firstGame && secondGame
+                    ? resolvePlayoffResult({
+                          firstLeg: firstGame,
+                          secondLeg: secondGame
+                      })
+                    : null;
 
             return {
                 id: id.toString(),
                 teamOne: {
-                    ...matchupOne.teamOne,
-                    score:
-                        result?.teamOneScore ?? firstGame?.teamOne.score ?? null
+                    teamName: matchupOne.teamOne.teamName,
+                    logoUrl: matchupOne.teamOne.logoUrl,
+                    seed: matchupOne.teamOne.seed,
+                    firstGameScore: firstGame?.teamOne.score ?? null,
+                    secondGameScore: secondGame?.teamOne.score ?? null,
+                    totalScore: result?.teamOneScore ?? null
                 },
                 teamTwo: {
-                    ...matchupOne.teamTwo,
-                    score:
-                        result?.teamTwoScore ?? firstGame?.teamTwo.score ?? null
+                    teamName: matchupOne.teamTwo.teamName,
+                    logoUrl: matchupOne.teamTwo.logoUrl,
+                    seed: matchupOne.teamTwo.seed,
+                    firstGameScore: firstGame?.teamTwo.score ?? null,
+                    secondGameScore: secondGame?.teamTwo.score ?? null,
+                    totalScore: result?.teamTwoScore ?? null
                 },
                 winner: result?.winner ?? null
             };

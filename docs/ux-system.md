@@ -6,7 +6,7 @@ These layout conventions cover public pages and the Dashboard. The admin panel w
 
 Reuse the shadcn/ui components in [`components/ui`](../components/ui) for controls they already cover. Use the shared [`Button`](../components/ui/button.tsx) for actions, including icon buttons and form submissions. Use Next.js `Link` for navigation and native semantic elements such as `<header>` and `<main>` for page structure.
 
-For public data widgets, reuse [ContentPanel](../components/content-panel) for the panel surface and heading, [TeamIdentity](../components/team-identity) for team names and logos, [MatchResults](../components/match-results) for round results, and [MegaligaTable](../components/megaliga-table) for draft and standings tables. Use [PlayoffMatchup](../components/playoff-matchup) for bracket cards, which show each team's seed and score on its own row. Fetch their data through server data fetchers and pass it as props.
+For public data widgets, reuse [ContentPanel](../components/content-panel) for the panel surface and heading, [TeamIdentity](../components/team-identity) for team names and logos, [MatchResults](../components/match-results) for round results, and [MegaligaTable](../components/megaliga-table) for draft and standings tables. Use [PlayoffMatchup](../components/playoff-matchup) for bracket cards, which show each team's seed, both game scores, and the total on its own row. Fetch their data through server data fetchers and pass it as props.
 
 ## Responsive layout
 
@@ -38,6 +38,8 @@ Use Tailwind's default spacing scale. The page container owns the gutters. Use `
 | Inside regular cards | `p-4` (16px) | `p-6` (24px) |
 | Between major sections | `gap-6` (24px) | `gap-8` (32px) |
 
+The Tabela playoff page is an exception. Its bracket uses its own spacing between the page heading, stage headings, and matchup cards.
+
 Give dense data panels, such as mobile scores and tables, `px-2` (8px per side) inside the shared page gutters. In score rows, let team names wrap and keep the score on one line. If a table needs more width, allow horizontal scrolling inside its table wrapper so the page itself stays within the viewport. See [Mobile: Wyniki](https://www.figma.com/design/Nzgmj1y0LogZlQpy7pGh6q/megaliga-next?node-id=203-647) for the compact panel reference.
 
 ## Loading and data states
@@ -50,4 +52,4 @@ Match each skeleton's columns, spacing, logo space, row heights, and scroll view
 
 While the playoff schedule is pending, use the standard bracket layout with four matchup placeholders.
 
-Omit an optional widget when its dataset is empty or unavailable, and keep the page heading and shared shell available. Keep a saved score of zero visible and show a missing score as an em dash.
+Omit an optional widget when its dataset is empty or unavailable, and keep the page heading and shared shell available. Keep a saved score of zero visible. Leave missing scores empty in playoff matchups and show an em dash for missing scores in other tables.

@@ -39,7 +39,7 @@ export default function DesktopNavigation() {
                                 })}
                             />
                             <NavigationMenuContent>
-                                <div className="flex gap-6 text-sm normal-case">
+                                <div className="flex gap-6 text-sm">
                                     {item.sections.map(section => {
                                         const title =
                                             'title' in section

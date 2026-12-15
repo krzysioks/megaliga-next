@@ -6,5 +6,4 @@ export interface ContentPanelProps {
     headingLevel?: 2 | 3;
     compact?: boolean;
     className?: string;
-    titleClassName?: string;
 }

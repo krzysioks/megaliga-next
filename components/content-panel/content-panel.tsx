@@ -8,8 +8,7 @@ export default function ContentPanel(props: ContentPanelProps) {
         children,
         headingLevel = 2,
         compact = false,
-        className,
-        titleClassName
+        className
     } = props;
     const Heading = headingLevel === 2 ? 'h2' : 'h3';
 
@@ -21,12 +20,7 @@ export default function ContentPanel(props: ContentPanelProps) {
                 className
             )}
         >
-            <Heading
-                className={cn(
-                    'text-base font-semibold lg:text-lg',
-                    titleClassName
-                )}
-            >
+            <Heading className="text-base font-semibold lg:text-lg">
                 {title}
             </Heading>
             {children}
