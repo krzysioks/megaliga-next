@@ -6,7 +6,7 @@ These layout conventions cover public pages and the Dashboard. The admin panel w
 
 Reuse the shadcn/ui components in [`components/ui`](../components/ui) for controls they already cover. Use the shared [`Button`](../components/ui/button.tsx) for actions, including icon buttons and form submissions. Use Next.js `Link` for navigation and native semantic elements such as `<header>` and `<main>` for page structure.
 
-For public data widgets, reuse [ContentPanel](../components/content-panel) for the panel surface and heading, [TeamIdentity](../components/team-identity) for team names and logos, [MatchResults](../components/match-results) for scores, and [MegaligaTable](../components/megaliga-table) for draft and standings tables. Fetch their data through server data fetchers and pass it as props.
+For public data widgets, reuse [ContentPanel](../components/content-panel) for the panel surface and heading, [TeamIdentity](../components/team-identity) for team names and logos, [MatchResults](../components/match-results) for round results, and [MegaligaTable](../components/megaliga-table) for draft and standings tables. Use [PlayoffMatchup](../components/playoff-matchup) for bracket cards, which show each team's seed and score on its own row. Fetch their data through server data fetchers and pass it as props.
 
 ## Responsive layout
 
@@ -47,5 +47,7 @@ When composing a public view with cached data, follow the [service and cache con
 Choose Suspense boundaries around sections that should appear together. Start independent reads in parallel. Resolve the metadata needed to choose the fallback before rendering its boundary, and use that same visibility snapshot for the fetched content. The [Trybuna content boundary](../components/trybuna-content/trybuna-content-suspense.tsx) uses draft visibility, the published results stage, and history entries to shape its skeleton.
 
 Match each skeleton's columns, spacing, logo space, row heights, and scroll viewport to the loaded widget at each breakpoint. Use the actual history entry count when available. Reserve only the sections selected by the visibility snapshot so the fallback fits the content it replaces.
+
+While the playoff schedule is pending, use the standard bracket layout with four matchup placeholders.
 
 Omit an optional widget when its dataset is empty or unavailable, and keep the page heading and shared shell available. Keep a saved score of zero visible and show a missing score as an em dash.
