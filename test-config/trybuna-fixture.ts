@@ -55,6 +55,8 @@ const teams = [
     };
 });
 
+export { teams as trybunaFixtureTeams };
+
 const archivedSeasons = Array.from({ length: 8 }, (_, index) => ({
     _id: fixtureId(index + 1),
     name: String(2018 + index),

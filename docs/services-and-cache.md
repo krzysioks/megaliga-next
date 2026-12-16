@@ -78,3 +78,5 @@ The body is one value from `CACHE_TAGS`. Every public read carries `public-data`
 ## Verification references
 
 Exercise service behavior through its public reads with isolated database fixtures. Use Next cache API mocks for those tests. Verify compiled cache boundaries and real tag invalidation with production Playwright flows against a separate fixture database. The [Trybuna browser suite](../tests-e2e/trybuna.spec.ts) covers draft opening and closure, empty data, score corrections, unrelated cached data, and season rollover. The [Zasady browser suite](../tests-e2e/zasady.spec.ts) covers CMS rendering, unavailable content, and rules cache expiration. Follow the [browser test instructions](../README.md#browser-tests) to run them.
+
+The [Tabela browser suite](../tests-e2e/tabela.spec.ts) checks standings loading and layout, playoff publication, and champion selection. It warms standings, playoffs, and Trybuna before changing fixture data. Expiring `playoffSchedule` refreshes the final and champion together while standings and the Trybuna champion stay cached. Expiring `standings` then refreshes the standings independently.

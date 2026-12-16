@@ -41,6 +41,11 @@ viewport, use `npm run test:e2e -- --project=firefox-mobile`.
 The Zasady suite uses its own rules fixtures and media. To run it across all
 browser projects, use `npm run test:e2e -- tests-e2e/zasady.spec.ts`.
 
+Run `npm run test:e2e -- tests-e2e/tabela.spec.ts tests-e2e/trybuna.spec.ts`
+to verify the standings and playoff bracket alongside the Trybuna draft table
+and its keyboard scrolling. Tabela uses isolated standings and playoff fixtures
+and expires cache tags through the authenticated test hook.
+
 ## CodeGraph
 
 CodeGraph indexes the project for code navigation through Codex or the CLI. To set it up on another machine:
