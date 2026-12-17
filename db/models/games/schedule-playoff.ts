@@ -1,6 +1,7 @@
 import { HydratedDocument, model, Model, Schema, Types } from 'mongoose';
 import { z } from 'zod';
 
+import { DatabaseRecordNotFoundError } from '@/db/db.errors';
 import {
     objectIdSchema,
     roundNumberSchema,
@@ -321,7 +322,7 @@ schedulePlayoffSchema.static(
                 .exec();
 
             if (!documents.length) {
-                throw new Error(
+                throw new DatabaseRecordNotFoundError(
                     `Schedules playoff for given roundNumber: ${roundNumber} don't exist: `
                 );
             }
@@ -344,7 +345,9 @@ schedulePlayoffSchema.static(
                 };
             });
         } catch (error) {
-            console.error('Error fetching schedule playoff by round:', error);
+            if (!(error instanceof DatabaseRecordNotFoundError)) {
+                console.error('Error fetching schedule playoff by round:', error);
+            }
             throw error;
         }
     }

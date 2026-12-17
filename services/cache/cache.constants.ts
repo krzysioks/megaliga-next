@@ -11,5 +11,6 @@ export const CACHE_TAGS = {
     historyTeams: 'history-teams',
     draftOrder: 'draft-order',
     draftOps: 'draft-ops',
-    rulesCms: 'rules-cms'
+    rulesCms: 'rules-cms',
+    scoresCms: 'scores-cms'
 } as const;

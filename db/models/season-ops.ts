@@ -7,6 +7,7 @@ import {
     MIN_PLAYOFF_ROUND,
     MAX_PLAYOFF_ROUND
 } from '@/db/db.constants';
+import { DatabaseRecordNotFoundError } from '@/db/db.errors';
 import {
     booleanDefaultFalseSchema,
     stageEnumSchema
@@ -293,7 +294,7 @@ seasonOpsSchema.static(
             }).exec();
 
             if (!document) {
-                throw new Error('Current season not found');
+                throw new DatabaseRecordNotFoundError('Current season not found');
             }
 
             if (stage === 'regularSeason') {
@@ -306,7 +307,9 @@ seasonOpsSchema.static(
                 roundNumber as keyof SeasonOpsType['isScoreCalculatdedPlayoff']
             ];
         } catch (error) {
-            console.error('Error fetching score calculation status:', error);
+            if (!(error instanceof DatabaseRecordNotFoundError)) {
+                console.error('Error fetching score calculation status:', error);
+            }
             throw error;
         }
     }

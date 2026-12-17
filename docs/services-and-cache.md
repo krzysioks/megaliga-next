@@ -10,6 +10,7 @@ These conventions cover shared public data on public pages and the Dashboard. Th
 - Return plain public data from cached reads. Convert ObjectIds to strings and dates to serializable public values when exposing them. Populate and map Mongoose documents within the model read according to the [model conventions](../AGENTS.md#mongoose-population-and-return-mapping).
 - Await the shared [DBClient](../db/db-client.ts) connection before a database read. Its connection promise lets concurrent service reads share an attempt and retry after failure. Ensure referenced models are registered for population on a cold start.
 - Keep expected absence and read failure distinct inside the cache. An expected missing record may return `null` or an empty array. Let unexpected failures propagate out of the cached read, then log and handle them in the public service function so a failure is not stored as empty data. Handle independent datasets separately so one failure only omits the affected widget.
+- When a new model read throws for an expected missing record, use [`DatabaseRecordNotFoundError`](../db/db.errors.ts) and check its type at the cache boundary. Keep message checks for existing model reads that still use them.
 
 ## Cache policy
 
@@ -22,6 +23,8 @@ Import shared tags from [CACHE_TAGS](../services/cache/cache.constants.ts). Tag 
 Reuse a cached read when another view needs the same dataset and public contract. Move it into a domain service when that concrete second consumer needs a shared home. Keep the existing Next cache responsible for shared cache fills.
 
 Tabela uses `days` for the regular-season standings and for each playoff stage. The standings read saved rows and depend on `standings`, `teams`, `season`, and `publicData`. When there are no saved rows, the read also depends on `groups` and lists Dolce and Gabbana teams in the order returned by `UserModel.getAllUsers()`, with places starting at 1 and all statistics at zero. Playoff stages depend on `playoffSchedule`, `teams`, `season`, and `publicData`. The public bracket read derives the champion from the cached final.
+
+Wyniki caches CMS content and matches separately for each stage and round using `days`. CMS content depends on `scoresCms` and `publicData`. Matches depend on `publicData`, `season`, `teams`, and the selected stage's schedule tag. Regular-season matches also depend on `groups`. Scheduled games stay visible before publication and after withdrawal, with their scores withheld until the round is published. A failure in either read leaves the other dataset available.
 
 Prerender public sections from cached service reads using the Node runtime for Mongoose. Supply the build with the intended seeded MongoDB data and image configuration so the initial HTML includes the available content. Keep draft visibility and generated orders in separate cache entries, and resolve visibility on each server render through the public read. Pass the resolved visibility to the order read and its fallback.
 
@@ -49,6 +52,7 @@ The table below assigns invalidation responsibilities to future writes. The prod
 | Generate, correct, or clear a draft order | `draftOrder` |
 | Open or close either draft window | `draftOps` |
 | Save rules CMS content | `rulesCms` |
+| Save round schedule CMS content for Wyniki | `scoresCms` |
 | Archive champion histories | `championHistory`, `historyTeams`, `season` |
 | Correct an archived name or logo | `historyTeams` |
 | Complete a new-season workflow | `publicData` |

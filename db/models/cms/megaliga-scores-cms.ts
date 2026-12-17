@@ -1,6 +1,7 @@
 import { model, Model, Schema } from 'mongoose';
 import { z } from 'zod';
 
+import { DatabaseRecordNotFoundError } from '@/db/db.errors';
 import {
     editorJsContentSchema,
     roundNumberSchema,
@@ -65,15 +66,16 @@ megaligaScoresCmsSchema.static(
             });
 
             if (!document) {
-                throw new Error(
+                throw new DatabaseRecordNotFoundError(
                     `Failed to fetch CMS block for megaliga scores round ${roundNumber} and stage ${seasonStage}:`
                 );
             }
 
             return document.content;
         } catch (error) {
-            console.error('Error:', error);
-            // TODOKP: this error is thrown to be catched in higher level so that, front end can render error message to user.
+            if (!(error instanceof DatabaseRecordNotFoundError)) {
+                console.error('Error:', error);
+            }
             throw error;
         }
     }
