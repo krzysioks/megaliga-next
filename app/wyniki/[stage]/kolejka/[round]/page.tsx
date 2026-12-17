@@ -5,7 +5,9 @@ import type { Metadata } from 'next';
 
 import { notFound } from 'next/navigation';
 
+import { Breadcrumbs } from '@/components/breadcrumbs';
 import { PageHeading } from '@/components/page-heading';
+import { WynikiRoundSuspense } from '@/components/wyniki-round';
 import { RESULT_STAGES } from '@/constants/site-navigation.constants';
 
 export function generateStaticParams() {
@@ -14,7 +16,7 @@ export function generateStaticParams() {
     });
 }
 
-async function getResultsTitle(params: ResultsPageProps['params']) {
+async function getResultsRound(params: ResultsPageProps['params']) {
     const { stage, round } = await params;
     const resultStage = RESULT_STAGES.find(item => item.slug === stage);
 
@@ -22,19 +24,34 @@ async function getResultsTitle(params: ResultsPageProps['params']) {
         notFound();
     }
 
-    return `Wyniki – ${resultStage.title} – Kolejka ${round}`;
+    return { resultStage, round };
 }
 
-export async function generateMetadata({
-    params
-}: ResultsPageProps): Promise<Metadata> {
-    const title = await getResultsTitle(params);
+export async function generateMetadata(
+    props: ResultsPageProps
+): Promise<Metadata> {
+    const { resultStage, round } = await getResultsRound(props.params);
+    const title = `Wyniki – ${resultStage.title} – Kolejka ${round}`;
 
     return { title, description: `${title}. Rezultaty meczów Megaligi.` };
 }
 
 export default async function ResultsPage(props: ResultsPageProps) {
-    const { params } = props;
+    const { resultStage, round } = await getResultsRound(props.params);
+    const isPlayoff = resultStage.slug === 'playoffs';
+    const title = `wyniki - ${round} kolejka${isPlayoff ? ' playoff' : ''}`;
 
-    return <PageHeading>{await getResultsTitle(params)}</PageHeading>;
+    return (
+        <div className="flex flex-col gap-6 lg:gap-8">
+            <PageHeading className="self-center rounded-xl bg-panel-surface px-8 py-2 text-base sm:text-base">
+                {title}
+            </PageHeading>
+            <Breadcrumbs items={[{ label: title }]} />
+            <WynikiRoundSuspense
+                label={title}
+                roundNumber={Number(round)}
+                seasonStage={isPlayoff ? 'playoff' : 'regularSeason'}
+            />
+        </div>
+    );
 }

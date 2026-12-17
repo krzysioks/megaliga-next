@@ -98,10 +98,10 @@ test('Should render the boundary rounds and history years and reject invalid URL
     page
 }) => {
     const boundaries = [
-        ['/wyniki/megaliga/kolejka/1', 'Wyniki – Megaliga – Kolejka 1'],
-        ['/wyniki/megaliga/kolejka/14', 'Wyniki – Megaliga – Kolejka 14'],
-        ['/wyniki/playoffs/kolejka/1', 'Wyniki – Playoffs – Kolejka 1'],
-        ['/wyniki/playoffs/kolejka/4', 'Wyniki – Playoffs – Kolejka 4'],
+        ['/wyniki/megaliga/kolejka/1', 'wyniki - 1 kolejka'],
+        ['/wyniki/megaliga/kolejka/14', 'wyniki - 14 kolejka'],
+        ['/wyniki/playoffs/kolejka/1', 'wyniki - 1 kolejka playoff'],
+        ['/wyniki/playoffs/kolejka/4', 'wyniki - 4 kolejka playoff'],
         ['/historia/2018', 'Historia – 2018'],
         ['/historia/2026', 'Historia – 2026']
     ];
@@ -112,6 +112,14 @@ test('Should render the boundary rounds and history years and reject invalid URL
         await expect(page.getByRole('heading', { level: 1 })).toHaveText(
             heading
         );
+        if (url.startsWith('/wyniki/')) {
+            const breadcrumbs = page.getByRole('navigation', {
+                name: 'Ścieżka nawigacji'
+            });
+            await expect(
+                breadcrumbs.getByRole('listitem').filter({ hasText: heading })
+            ).toHaveAttribute('aria-current', 'page');
+        }
     }
 
     for (const url of [

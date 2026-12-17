@@ -14,3 +14,7 @@ export interface MatchResultsProps {
     label: string;
     matches: readonly MatchResult[];
 }
+
+export interface MatchResultsSkeletonProps {
+    rowCount: number;
+}

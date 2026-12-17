@@ -1,5 +1,6 @@
 import type { MatchResultsProps } from '@/components/match-results/match-results.types';
 
+import { MATCH_RESULTS_LAYOUT } from '@/components/match-results/match-results.constants';
 import { TeamIdentity } from '@/components/team-identity';
 import {
     Table,
@@ -15,11 +16,11 @@ export default function MatchResults(props: MatchResultsProps) {
     const { label, matches } = props;
 
     return (
-        <Table className="table-fixed text-xs sm:text-sm">
+        <Table className={MATCH_RESULTS_LAYOUT.table}>
             <TableCaption className="sr-only">{label}</TableCaption>
             <colgroup>
                 <col />
-                <col className="w-16 sm:w-24" />
+                <col className={MATCH_RESULTS_LAYOUT.scoreColumn} />
                 <col />
             </colgroup>
             <TableHeader className="sr-only">
@@ -34,20 +35,28 @@ export default function MatchResults(props: MatchResultsProps) {
                     return (
                         <TableRow
                             key={match.id}
-                            className="border-0 hover:bg-transparent"
+                            className={MATCH_RESULTS_LAYOUT.row}
                         >
-                            <TableCell className="px-0.5 sm:px-2">
+                            <TableCell
+                                className={MATCH_RESULTS_LAYOUT.teamCell}
+                            >
                                 <TeamIdentity
                                     {...match.userOne}
                                     layout="home"
                                 />
                             </TableCell>
-                            <TableCell className="px-0.5 text-center sm:px-2">
-                                <span className="inline-flex min-h-8 w-full items-center justify-center rounded-md bg-panel-surface font-semibold tabular-nums sm:min-h-9">
+                            <TableCell
+                                className={MATCH_RESULTS_LAYOUT.scoreCell}
+                            >
+                                <span
+                                    className={`${MATCH_RESULTS_LAYOUT.scoreCard} font-semibold tabular-nums`}
+                                >
                                     {`${match.userOneScore ?? '—'} : ${match.userTwoScore ?? '—'}`}
                                 </span>
                             </TableCell>
-                            <TableCell className="px-0.5 sm:px-2">
+                            <TableCell
+                                className={MATCH_RESULTS_LAYOUT.teamCell}
+                            >
                                 <TeamIdentity
                                     {...match.userTwo}
                                     layout="away"

@@ -20,9 +20,11 @@ export default function ContentPanel(props: ContentPanelProps) {
                 className
             )}
         >
-            <Heading className="text-base font-semibold lg:text-lg">
-                {title}
-            </Heading>
+            {title && (
+                <Heading className="text-base font-semibold lg:text-lg">
+                    {title}
+                </Heading>
+            )}
             {children}
         </section>
     );

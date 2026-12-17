@@ -103,6 +103,7 @@ export interface CmsBlocksDetailsProps extends CmsBlockProps<'details'> {
 export interface CmsBlocksProps {
     blocks: unknown[];
     className: string;
+    scrollRegionLabel?: string;
 }
 
 export interface CmsBlocksRichTextProps {

@@ -6,7 +6,7 @@ import { CMS_BLOCK_RENDERERS } from '@/components/cms-blocks/cms-blocks-renderer
 import { renderCmsBlocks } from '@/components/cms-blocks/cms-blocks.utils';
 
 export default function CmsBlocks(props: CmsBlocksProps) {
-    const { blocks, className } = props;
+    const { blocks, className, scrollRegionLabel } = props;
     const renderedBlocks = renderCmsBlocks({
         blocks,
         depth: 0,
@@ -16,5 +16,14 @@ export default function CmsBlocks(props: CmsBlocksProps) {
         return null;
     }
 
-    return <article className={className}>{renderedBlocks}</article>;
+    return (
+        <article
+            className={className}
+            role={scrollRegionLabel ? 'region' : undefined}
+            aria-label={scrollRegionLabel}
+            tabIndex={scrollRegionLabel ? 0 : undefined}
+        >
+            {renderedBlocks}
+        </article>
+    );
 }
