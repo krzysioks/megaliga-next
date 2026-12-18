@@ -11,7 +11,7 @@ export default function Header() {
         <header className="mx-auto grid w-full max-w-6xl grid-cols-[1fr_auto_1fr] items-center gap-3 px-3 py-3 sm:px-6 lg:py-4">
             <Link
                 className="col-start-2 row-start-1 justify-self-center rounded-sm focus-visible:outline-2 focus-visible:outline-ring lg:col-start-1 lg:justify-self-start"
-                href={SITE_PAGES.trybuna.href}
+                href={SITE_PAGES.tribune.href}
             >
                 <Image
                     alt="Megaliga – Trybuna"

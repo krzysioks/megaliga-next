@@ -10,11 +10,11 @@ import { SITE_PAGES } from '@/constants/site-navigation.constants';
 export const instant = false;
 
 export function generateMetadata(): Metadata {
-    const { description, title } = SITE_PAGES.trybuna;
+    const { description, title } = SITE_PAGES.tribune;
 
     return { description, title };
 }
 
 export default function Home() {
-    redirect(SITE_PAGES.trybuna.href);
+    redirect(SITE_PAGES.tribune.href);
 }

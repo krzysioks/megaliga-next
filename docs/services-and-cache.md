@@ -1,6 +1,6 @@
 # Service and cache conventions
 
-These conventions cover shared public data on public pages and the Dashboard. The [Trybuna service](../services/trybuna/trybuna.service.ts) is the implemented reference. Follow the [UX system](ux-system.md#loading-and-data-states) when composing its data into widgets and loading states.
+These conventions cover shared public data on public pages and the Dashboard. The [Tribune service](../services/tribune/tribune.service.ts) is the implemented reference. Follow the [UX system](ux-system.md#loading-and-data-states) when composing its data into widgets and loading states.
 
 ## Service reads
 
@@ -24,7 +24,7 @@ Reuse a cached read when another view needs the same dataset and public contract
 
 Tabela uses `days` for the regular-season standings and for each playoff stage. The standings read saved rows and depend on `standings`, `teams`, `season`, and `publicData`. When there are no saved rows, the read also depends on `groups` and lists Dolce and Gabbana teams in the order returned by `UserModel.getAllUsers()`, with places starting at 1 and all statistics at zero. Playoff stages depend on `playoffSchedule`, `teams`, `season`, and `publicData`. The public bracket read derives the champion from the cached final.
 
-Wyniki caches CMS content and matches separately for each stage and round using `days`. CMS content depends on `scoresCms` and `publicData`. Matches depend on `publicData`, `season`, `teams`, and the selected stage's schedule tag. Regular-season matches also depend on `groups`. Scheduled games stay visible before publication and after withdrawal, with their scores withheld until the round is published. A failure in either read leaves the other dataset available.
+The Results service caches CMS content and matches separately for each stage and round using `days`. CMS content depends on `scoresCms` and `publicData`. Matches depend on `publicData`, `season`, `teams`, and the selected stage's schedule tag. Regular-season matches also depend on `groups`. Scheduled games stay visible before publication and after withdrawal, with their scores withheld until the round is published. A failure in either read leaves the other dataset available.
 
 Prerender public sections from cached service reads using the Node runtime for Mongoose. Supply the build with the intended seeded MongoDB data and image configuration so the initial HTML includes the available content. Keep draft visibility and generated orders in separate cache entries, and resolve visibility on each server render through the public read. Pass the resolved visibility to the order read and its fallback.
 
@@ -77,10 +77,10 @@ curl -X POST https://<domain>/api/revalidate \
   -d public-data
 ```
 
-The body is one value from `CACHE_TAGS`. Every public read carries `public-data`, so that tag refreshes all public data. Follow the [DEV seed instructions](trybuna-dev-seed.md) for that workflow.
+The body is one value from `CACHE_TAGS`. Every public read carries `public-data`, so that tag refreshes all public data. Follow the [DEV seed instructions](tribune-dev-seed.md) for that workflow.
 
 ## Verification references
 
-Exercise service behavior through its public reads with isolated database fixtures. Use Next cache API mocks for those tests. Verify compiled cache boundaries and real tag invalidation with production Playwright flows against a separate fixture database. The [Trybuna browser suite](../tests-e2e/trybuna.spec.ts) covers draft opening and closure, empty data, score corrections, unrelated cached data, and season rollover. The [Zasady browser suite](../tests-e2e/zasady.spec.ts) covers CMS rendering, unavailable content, and rules cache expiration. Follow the [browser test instructions](../README.md#browser-tests) to run them.
+Exercise service behavior through its public reads with isolated database fixtures. Use Next cache API mocks for those tests. Verify compiled cache boundaries and real tag invalidation with production Playwright flows against a separate fixture database. The [Tribune browser suite](../tests-e2e/tribune.spec.ts) covers draft opening and closure, empty data, score corrections, unrelated cached data, and season rollover. The [Rules browser suite](../tests-e2e/rules.spec.ts) covers CMS rendering, unavailable content, and rules cache expiration. Follow the [browser test instructions](../README.md#browser-tests) to run them.
 
-The [Tabela browser suite](../tests-e2e/tabela.spec.ts) checks standings loading and layout, playoff publication, and champion selection. It warms standings, playoffs, and Trybuna before changing fixture data. Expiring `playoffSchedule` refreshes the final and champion together while standings and the Trybuna champion stay cached. Expiring `standings` then refreshes the standings independently.
+The [Standings browser suite](../tests-e2e/standings.spec.ts) checks standings loading and layout, playoff publication, and champion selection. It warms standings, playoffs, and Trybuna before changing fixture data. Expiring `playoffSchedule` refreshes the final and champion together while standings and the Trybuna champion stay cached. Expiring `standings` then refreshes the standings independently.

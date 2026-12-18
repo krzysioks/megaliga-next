@@ -4,6 +4,7 @@ type MatchTeam = Pick<TeamIdentityProps, 'teamName' | 'logoUrl'>;
 
 export interface MatchResult {
     id: string;
+    href?: string;
     userOne: MatchTeam;
     userTwo: MatchTeam;
     userOneScore: number | null;

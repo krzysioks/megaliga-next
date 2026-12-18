@@ -46,7 +46,7 @@ Give dense data panels, such as mobile scores and tables, `px-2` (8px per side) 
 
 When composing a public view with cached data, follow the [service and cache conventions](services-and-cache.md) for server reads, prerendering, and freshness after mutations.
 
-Choose Suspense boundaries around sections that should appear together. Start independent reads in parallel. Resolve the metadata needed to choose the fallback before rendering its boundary, and use that same visibility snapshot for the fetched content. The [Trybuna content boundary](../components/trybuna-content/trybuna-content-suspense.tsx) uses draft visibility, the published results stage, and history entries to shape its skeleton.
+Choose Suspense boundaries around sections that should appear together. Start independent reads in parallel. Resolve the metadata needed to choose the fallback before rendering its boundary, and use that same visibility snapshot for the fetched content. The [Tribune content boundary](../components/tribune-content/tribune-content-suspense.tsx) uses draft visibility, the published results stage, and history entries to shape its skeleton.
 
 Match each skeleton's columns, spacing, logo space, row heights, and scroll viewport to the loaded widget at each breakpoint. Use the actual history entry count when available. Reserve only the sections selected by the visibility snapshot so the fallback fits the content it replaces.
 

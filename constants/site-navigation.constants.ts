@@ -12,7 +12,7 @@ export const SITE_NAME = 'Megaliga.NEXT';
 export const SITE_DESCRIPTION = 'Megaliga.NEXT – żużlowa liga fantasy.';
 
 export const SITE_PAGES = {
-    trybuna: {
+    tribune: {
         href: '/trybuna',
         title: 'Trybuna',
         description: 'Aktualności żużlowej ligi fantasy Megaliga.'
@@ -71,7 +71,7 @@ const STANDINGS_LINKS = RESULT_STAGES.map(stage => {
 });
 
 export const SITE_NAVIGATION = [
-    SITE_PAGES.trybuna,
+    SITE_PAGES.tribune,
     SITE_PAGES.zasady,
     {
         title: 'Tabela',

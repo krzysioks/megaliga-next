@@ -30,7 +30,7 @@ npx playwright install chromium firefox webkit
 npm run test:e2e
 ```
 
-The runner starts a temporary local MongoDB instance, seeds Trybuna fixtures and
+The runner starts a temporary local MongoDB instance, seeds Tribune fixtures and
 builds the production app before starting Playwright. The first run downloads
 the MongoDB binary. The runner supplies `MEGALIGA_E2E_MONGODB_URI` and a
 random `MEGALIGA_E2E_CACHE_TOKEN` to enable the isolated database and cache hook.
@@ -39,9 +39,9 @@ The suite runs Chrome for Testing, Firefox and WebKit
 viewport, use `npm run test:e2e -- --project=firefox-mobile`.
 
 The Zasady suite uses its own rules fixtures and media. To run it across all
-browser projects, use `npm run test:e2e -- tests-e2e/zasady.spec.ts`.
+browser projects, use `npm run test:e2e -- tests-e2e/rules.spec.ts`.
 
-Run `npm run test:e2e -- tests-e2e/tabela.spec.ts tests-e2e/trybuna.spec.ts`
+Run `npm run test:e2e -- tests-e2e/standings.spec.ts tests-e2e/tribune.spec.ts`
 to verify the standings and playoff bracket alongside the Trybuna draft table
 and its keyboard scrolling. Tabela uses isolated standings and playoff fixtures
 and expires cache tags through the authenticated test hook.

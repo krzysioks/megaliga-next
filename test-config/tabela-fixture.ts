@@ -10,17 +10,17 @@ import SchedulePlayoffModel from '@/db/models/games/schedule-playoff';
 import SeasonOpsModel from '@/db/models/season-ops';
 import StandingsModel from '@/db/models/standings';
 import { E2E_DATABASE_NAME } from '@/test-config/e2e.constants';
-import { trybunaFixtureTeams } from '@/test-config/trybuna-fixture';
+import { tribuneFixtureTeams } from '@/test-config/tribune-fixture';
 
 const standingsCollection = StandingsModel.collection.name;
 const playoffCollection = SchedulePlayoffModel.collection.name;
-const [aurora, baltic, copper, dune] = trybunaFixtureTeams;
+const [aurora, baltic, copper, dune] = tribuneFixtureTeams;
 const semifinalFirstRound = 1;
 const semifinalSecondRound = 2;
 const finalFirstRound = 3;
 const finalSecondRound = 4;
 
-const standings = trybunaFixtureTeams
+const standings = tribuneFixtureTeams
     .map((team, index) => {
         const isLeader = index === 0;
         return {

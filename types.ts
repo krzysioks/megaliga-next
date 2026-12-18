@@ -12,6 +12,15 @@ export interface StandingsPageProps {
     params: Promise<{ stage: string }>;
 }
 
+export interface ResultsRoundParamsType {
+    stage: string;
+    round: string;
+}
+
 export interface ResultsPageProps {
-    params: Promise<{ stage: string; round: string }>;
+    params: Promise<ResultsRoundParamsType>;
+}
+
+export interface ResultsMatchPageProps {
+    params: Promise<ResultsRoundParamsType & { matchId: string }>;
 }

@@ -9,7 +9,7 @@ import { MongoClient } from 'mongodb';
 import { MongoMemoryServer } from 'mongodb-memory-server-core';
 
 import { E2E_DATABASE_NAME, E2E_TEAM_LOGO } from '@/test-config/e2e.constants';
-import { seedTrybunaFixture } from '@/test-config/trybuna-fixture';
+import { seedTribuneFixture } from '@/test-config/tribune-fixture';
 
 async function run() {
     const database = await MongoMemoryServer.create();
@@ -19,7 +19,7 @@ async function run() {
     try {
         const client = new MongoClient(mongoUri);
         try {
-            await seedTrybunaFixture({
+            await seedTribuneFixture({
                 database: client.db(),
                 scenario: 'closed'
             });

@@ -18,7 +18,7 @@
     "ts:check": "tsc -p tsconfig.json --noEmit",
     "dev:wow:setup": "hostile set 127.0.0.1 $npm_package_config_devHost",
     "prepare": "husky",
-    "seed:trybuna": "tsx scripts/trybuna/seed.ts"
+    "seed:tribune": "tsx scripts/tribune/seed.ts"
   },
   "dependencies": {
     "@editorjs/editorjs": "^2.30.8",

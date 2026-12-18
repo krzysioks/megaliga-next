@@ -3,11 +3,11 @@ import 'server-only';
 import type { Metadata } from 'next';
 
 import { PageHeading } from '@/components/page-heading';
-import { TrybunaChampionsSuspense } from '@/components/trybuna-champions';
-import { TrybunaContentSuspense } from '@/components/trybuna-content';
+import { TribuneChampionsSuspense } from '@/components/tribune-champions';
+import { TribuneContentSuspense } from '@/components/tribune-content';
 import { SITE_PAGES } from '@/constants/site-navigation.constants';
 
-const { description, title } = SITE_PAGES.trybuna;
+const { description, title } = SITE_PAGES.tribune;
 
 export function generateMetadata(): Metadata {
     return { description, title };
@@ -19,8 +19,8 @@ export default function Page() {
             <PageHeading className="self-center rounded-xl bg-panel-surface px-8 py-2 text-base lowercase sm:text-base">
                 {title}
             </PageHeading>
-            <TrybunaChampionsSuspense />
-            <TrybunaContentSuspense />
+            <TribuneChampionsSuspense />
+            <TribuneContentSuspense />
         </div>
     );
 }
