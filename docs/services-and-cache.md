@@ -77,7 +77,7 @@ curl -X POST https://<domain>/api/revalidate \
   -d public-data
 ```
 
-The body is one value from `CACHE_TAGS`. Every public read carries `public-data`, so that tag refreshes all public data. Follow the [DEV seed instructions](tribune-dev-seed.md) for that workflow.
+The body is one value from `CACHE_TAGS`. Every public read carries `public-data`, so that tag refreshes all public data. For targeted DEV imports, follow the [Tribune seed instructions](tribune-dev-seed.md) or the [Results schedule seed instructions](results-dev-seed.md).
 
 ## Verification references
 
