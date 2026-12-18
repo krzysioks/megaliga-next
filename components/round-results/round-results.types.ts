@@ -14,8 +14,3 @@ export interface RoundResultsRequestProps {
     roundNumber: number;
     seasonStage: 'regularSeason' | 'playoff';
 }
-
-export type RoundResultsSkeletonProps = Pick<
-    RoundResultsRequestProps,
-    'seasonStage'
->;

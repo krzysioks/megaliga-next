@@ -1,17 +1,15 @@
 'use client';
 
-import type { PointerEvent } from 'react';
+import type { UseDesktopNavigationTriggerProps } from '@/components/desktop-navigation-trigger/desktop-navigation-trigger.types';
 
 import { usePathname } from 'next/navigation';
 
-export const useDesktopNavigationTrigger = (childHrefs: string[]) => {
+export const useDesktopNavigationTrigger = (
+    props: UseDesktopNavigationTriggerProps
+) => {
+    const { childHrefs } = props;
     const pathname = usePathname();
     const isActive = childHrefs.includes(pathname);
 
-    const handlePointerMove = (event: PointerEvent<HTMLButtonElement>) => {
-        // Hover can open a group just before a click toggles it closed.
-        event.preventDefault();
-    };
-
-    return { handlePointerMove, isActive };
+    return { isActive };
 };

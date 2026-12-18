@@ -59,7 +59,7 @@ export default function MatchResults(props: MatchResultsProps) {
                                     <Link
                                         href={match.href}
                                         aria-label={`${match.userOne.teamName} – ${match.userTwo.teamName}, wynik ${score}`}
-                                        className={`${scoreClassName} after:absolute after:inset-0 after:z-10 after:rounded-md hover:after:bg-primary/10 focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-ring`}
+                                        className={`${scoreClassName} after:absolute after:inset-0 after:z-10 after:rounded-md focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-ring`}
                                     >
                                         {score}
                                     </Link>

@@ -1,1 +1,2 @@
 export const DESKTOP_LINKS_PER_COLUMN = 9;
+export const DESKTOP_SUBMENU_COLUMNS = 2;

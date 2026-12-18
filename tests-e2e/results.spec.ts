@@ -58,24 +58,6 @@ const getTextLineCount = (locator: Locator) => {
     });
 };
 
-function getTableGeometry(table: Locator) {
-    return table.evaluate(element => {
-        const table = element as HTMLTableElement;
-        const { x, y, width } = table.getBoundingClientRect();
-        const rows = table.tBodies[0].rows;
-        const lastRow = rows[rows.length - 1];
-        return {
-            left: Math.round(x),
-            top: Math.round(y),
-            width: Math.round(width),
-            columnWidths: Array.from(lastRow.cells, cell =>
-                Math.round(cell.getBoundingClientRect().width)
-            ),
-            rowHeight: Math.round(lastRow.getBoundingClientRect().height)
-        };
-    });
-}
-
 test.beforeEach(async ({ database, request, tribuneScenario }) => {
     await seedTribuneFixture({ database, scenario: tribuneScenario });
     const cms = database.collection(cmsCollection);
@@ -133,7 +115,12 @@ for (const round of stageRounds) {
             if (hasTouch) {
                 await page.getByRole('button', { name: 'Otwórz menu' }).click();
             }
-            await navigation.getByText('Wyniki', { exact: true }).click();
+            const wyniki = navigation.getByText('Wyniki', { exact: true });
+            if (hasTouch) {
+                await wyniki.click();
+            } else {
+                await wyniki.hover();
+            }
             await navigation
                 .getByRole('link', { name: round.menuLabel, exact: true })
                 .and(navigation.locator(`[href="${round.path}"]`))
@@ -302,10 +289,10 @@ test('Should scroll a long schedule with the keyboard while keeping the scores i
 });
 
 for (const round of stageRounds) {
-    test(`Should keep the ${round.label} results aligned as loading completes`, async ({
+    test(`Should show only the round shell while ${round.label} panels load`, async ({
         page
     }) => {
-        // Hold the real server fallback by blocking the scripts that reveal the streamed content.
+        // Keep the initial shell visible by blocking the scripts that reveal the streamed content.
         const documentRoute = `**${round.path}`;
         await page.route(documentRoute, async route => {
             const response = await route.fetch();
@@ -326,18 +313,15 @@ for (const round of stageRounds) {
                 .getByRole('navigation', { name: 'Ścieżka nawigacji' })
                 .locator('[aria-current="page"]')
         ).toHaveText(round.label);
-        const fallback = page.locator('main table[aria-hidden="true"]');
-        await expect(fallback).toBeVisible();
-        await expect(fallback.locator('tbody tr')).toHaveCount(round.rows);
-        const loadingGeometry = await getTableGeometry(fallback);
+        const table = page.getByRole('table', { name: round.label });
+        await expect(schedule(page)).toBeHidden();
+        await expect(table).toBeHidden();
+        await expect(page.locator(skeletonSelector)).toHaveCount(0);
 
         await page.unroute(documentRoute);
         await page.reload();
         await expect(schedule(page)).toBeVisible();
-        const table = page.getByRole('table', { name: round.label });
         await expect(table.getByRole('link')).toHaveCount(round.rows);
-        await expect(page.locator(skeletonSelector)).toHaveCount(0);
-        expect(await getTableGeometry(table)).toEqual(loadingGeometry);
     });
 }
 

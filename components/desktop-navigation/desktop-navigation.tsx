@@ -2,7 +2,10 @@ import 'server-only';
 
 import { DesktopNavigationLink } from '@/components/desktop-navigation-link';
 import { DesktopNavigationTrigger } from '@/components/desktop-navigation-trigger';
-import { DESKTOP_LINKS_PER_COLUMN } from '@/components/desktop-navigation/desktop-navigation.constants';
+import {
+    DESKTOP_LINKS_PER_COLUMN,
+    DESKTOP_SUBMENU_COLUMNS
+} from '@/components/desktop-navigation/desktop-navigation.constants';
 import {
     NavigationMenu,
     NavigationMenuContent,
@@ -48,6 +51,10 @@ export default function DesktopNavigation() {
                                         const isTwoColumn =
                                             section.links.length >
                                             DESKTOP_LINKS_PER_COLUMN;
+                                        const rowsPerColumn = Math.ceil(
+                                            section.links.length /
+                                                DESKTOP_SUBMENU_COLUMNS
+                                        );
 
                                         return (
                                             <div key={title ?? item.title}>
@@ -59,7 +66,14 @@ export default function DesktopNavigation() {
                                                 <ul
                                                     className={
                                                         isTwoColumn
-                                                            ? 'grid grid-cols-2 gap-x-2'
+                                                            ? 'grid grid-flow-col auto-cols-fr gap-x-2'
+                                                            : undefined
+                                                    }
+                                                    style={
+                                                        isTwoColumn
+                                                            ? {
+                                                                  gridTemplateRows: `repeat(${rowsPerColumn}, auto)`
+                                                              }
                                                             : undefined
                                                     }
                                                 >

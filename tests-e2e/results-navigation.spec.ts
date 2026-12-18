@@ -6,7 +6,7 @@ const regularSeasonRound = '/wyniki/megaliga/kolejka/5';
 const playoffRound = '/wyniki/playoffs/kolejka/4';
 const firstMatchId = '7e5700000000000000000001';
 
-test('Should open another round from the desktop menu above the match rows', async ({
+test('Should open another round by hovering over Wyniki above the match rows', async ({
     hasTouch,
     page
 }) => {
@@ -17,7 +17,10 @@ test('Should open another round from the desktop menu above the match rows', asy
     await expect(table.getByRole('link')).toHaveCount(6);
 
     const navigation = page.getByRole('navigation', { name: 'Menu główne' });
-    await navigation.getByRole('button', { name: 'Wyniki' }).click();
+    const wyniki = navigation.getByRole('button', { name: 'Wyniki' });
+    await expect(wyniki).toHaveAttribute('aria-expanded', 'false');
+    await wyniki.hover();
+    await expect(wyniki).toHaveAttribute('aria-expanded', 'true');
     await navigation
         .getByRole('link', { name: 'Kolejka 12', exact: true })
         .click();

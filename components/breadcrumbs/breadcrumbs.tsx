@@ -22,7 +22,12 @@ export default function Breadcrumbs(props: BreadcrumbsProps) {
                             aria-current={isCurrent ? 'page' : undefined}
                             className="flex min-w-0 items-center gap-2 wrap-anywhere"
                         >
-                            {index > 0 && <span aria-hidden="true">/</span>}
+                            {index > 0 && (
+                                <span
+                                    aria-hidden="true"
+                                    className="h-4 shrink-0 border-l border-white/60"
+                                />
+                            )}
                             {!isCurrent && item.href ? (
                                 <Link
                                     href={item.href}

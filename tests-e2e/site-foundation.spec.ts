@@ -71,7 +71,12 @@ test('Should open public pages through the menu and show Polish metadata', async
 
     for (const destination of destinations) {
         await openMenu();
-        await navigation.getByText(destination.group, { exact: true }).click();
+        const group = navigation.getByText(destination.group, { exact: true });
+        if (hasTouch) {
+            await group.click();
+        } else {
+            await group.hover();
+        }
         await navigation
             .getByRole('link', { name: destination.label, exact: true })
             .and(navigation.locator(`[href="${destination.url}"]`))

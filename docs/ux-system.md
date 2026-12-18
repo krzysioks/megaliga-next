@@ -50,6 +50,8 @@ Choose Suspense boundaries around sections that should appear together. Start in
 
 Match each skeleton's columns, spacing, logo space, row heights, and scroll viewport to the loaded widget at each breakpoint. Use the actual history entry count when available. Reserve only the sections selected by the visibility snapshot so the fallback fits the content it replaces.
 
+On Wyniki round pages, the schedule may be missing. Keep the heading and breadcrumbs visible while both reads run, then reveal the available panels together. An empty fallback lets the score table appear in its final position.
+
 While the playoff schedule is pending, use the standard bracket layout with four matchup placeholders.
 
 Omit an optional widget when its dataset is empty or unavailable, and keep the page heading and shared shell available. Keep a saved score of zero visible. Leave missing scores empty in playoff matchups and show an em dash for missing scores in other tables.
