@@ -1,4 +1,4 @@
-import type { RulesCmsContentReturnType } from '@/services/zasady/zasady.types';
+import type { RulesCmsContentReturnType } from '@/services/rules/rules.types';
 
 import { E2E_TEAM_LOGO } from '@/test-config/e2e.constants';
 

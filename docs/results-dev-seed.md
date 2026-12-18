@@ -28,3 +28,19 @@ curl --fail -X POST "$DEV_APP_URL/api/revalidate" \
 
 Set `DEV_APP_URL` to the DEV app origin and use the `CACHE_REVALIDATE_TOKEN`
 configured for that app. See [service and cache conventions](services-and-cache.md#invalidation-entry-points).
+
+## Match details preview
+
+Run this from the repository root to start the app with an isolated MongoDB
+instance containing calculated demo matches.
+
+```sh
+npx tsx scripts/results/preview-score-details.ts
+```
+
+In the app at `http://127.0.0.1:3101`, open Megaliga round 5 or playoff round 4
+and select a match. The seed creates fictional riders, raw heat scores, lineups,
+and set play selections, then runs the regular season and playoff calculators
+to produce the team scores, trainer rows, and comments. Stopping the command
+discards the database. Add `--seed-only` to run and verify the calculation
+without starting the app.

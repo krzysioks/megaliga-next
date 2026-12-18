@@ -1,7 +1,7 @@
-import type { TabelaPlayoffMatchupType } from '@/services/tabela/tabela.types';
+import type { StandingsPlayoffMatchupType } from '@/services/standings/standings.types';
 
 export interface PlayoffMatchupProps {
     className: string;
-    matchup: TabelaPlayoffMatchupType | null;
+    matchup: StandingsPlayoffMatchupType | null;
     title: string;
 }

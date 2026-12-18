@@ -6,7 +6,7 @@ import LigueGroupsModel from '@/db/models/ligue-groups';
 import SeasonOpsModel from '@/db/models/season-ops';
 import StandingsModel from '@/db/models/standings';
 import UserModel from '@/db/models/user';
-import { getMegaligaStandings, getPlayoffBracket } from '@/services/tabela';
+import { getMegaligaStandings, getPlayoffBracket } from '@/services/standings';
 
 jest.mock('next/cache', () => ({ cacheLife: jest.fn(), cacheTag: jest.fn() }));
 
@@ -194,7 +194,7 @@ describe('getPlayoffBracket', () => {
         expect(bracket.champion?.teamName).toBe('Cobalt Speedway');
         expect(bracket.thirdPlace).toBeNull();
         expect(console.error).toHaveBeenCalledWith(
-            'Error fetching Tabela playoff stage 3rdplace:',
+            'Error fetching playoff standings stage 3rdplace:',
             error
         );
     });

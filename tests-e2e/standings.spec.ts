@@ -113,7 +113,7 @@ test('Should keep both Tabela headings visible when no standings or playoff matc
     expect(browserErrors).toEqual({ page: [], console: [] });
     const serverLog = await readServerLog();
     expect(serverLog).not.toContain('Error fetching Megaliga standings:');
-    expect(serverLog).not.toContain('Error fetching Tabela playoff stage');
+    expect(serverLog).not.toContain('Error fetching playoff standings stage');
 });
 
 test('Should show saved Megaliga standings in place order with accessible column names', async ({

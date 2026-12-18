@@ -5,7 +5,7 @@ import type {
 } from '@/db/models/games/schedule-playoff';
 import type { StandingsReturnType } from '@/db/models/standings';
 
-export interface TabelaStandingsRowType extends Pick<
+export interface StandingsRowType extends Pick<
     StandingsReturnType,
     | 'place'
     | 'teamName'
@@ -20,28 +20,28 @@ export interface TabelaStandingsRowType extends Pick<
     userId: string;
 }
 
-export type TabelaPlayoffStageType = SchedulePlayoffType['stage'];
+export type StandingsPlayoffStageType = SchedulePlayoffType['stage'];
 
-export interface TabelaPlayoffTeamType extends SchedulePlayoffUserDtoType {
+export interface StandingsPlayoffTeamType extends SchedulePlayoffUserDtoType {
     seed: number;
     firstGameScore: number | null;
     secondGameScore: number | null;
     totalScore: number | null;
 }
 
-type TabelaPlayoffWinnerType = 'teamOne' | 'teamTwo';
+type StandingsPlayoffWinnerType = 'teamOne' | 'teamTwo';
 
-export interface TabelaPlayoffMatchupType {
+export interface StandingsPlayoffMatchupType {
     id: string;
-    teamOne: TabelaPlayoffTeamType;
-    teamTwo: TabelaPlayoffTeamType;
-    winner: TabelaPlayoffWinnerType | null;
+    teamOne: StandingsPlayoffTeamType;
+    teamTwo: StandingsPlayoffTeamType;
+    winner: StandingsPlayoffWinnerType | null;
 }
 
-export interface TabelaPlayoffBracketType {
-    semifinals: TabelaPlayoffMatchupType[];
-    final: TabelaPlayoffMatchupType | null;
-    thirdPlace: TabelaPlayoffMatchupType | null;
+export interface StandingsPlayoffBracketType {
+    semifinals: StandingsPlayoffMatchupType[];
+    final: StandingsPlayoffMatchupType | null;
+    thirdPlace: StandingsPlayoffMatchupType | null;
     champion: SchedulePlayoffUserDtoType | null;
 }
 
@@ -50,8 +50,8 @@ export interface ResolvePlayoffResultParamsType {
     secondLeg: SchedulePlayoffByStageDtoType['matchupOne'];
 }
 
-export interface TabelaPlayoffMatchupResultType {
+export interface StandingsPlayoffMatchupResultType {
     teamOneScore: number;
     teamTwoScore: number;
-    winner: TabelaPlayoffWinnerType;
+    winner: StandingsPlayoffWinnerType;
 }

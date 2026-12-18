@@ -2,7 +2,7 @@ import mongoose from 'mongoose';
 
 import { DBClient } from '@/db/db-client';
 import MegaligaRulesCmsModel from '@/db/models/cms/megaliga-rules-cms';
-import { getRulesCmsContent } from '@/services/zasady';
+import { getRulesCmsContent } from '@/services/rules';
 
 jest.mock('next/cache', () => ({ cacheLife: jest.fn(), cacheTag: jest.fn() }));
 
@@ -46,7 +46,7 @@ describe('getRulesCmsContent', () => {
 
         await expect(getRulesCmsContent()).resolves.toBeNull();
         expect(console.error).toHaveBeenCalledWith(
-            'Error fetching Zasady content:',
+            'Error fetching rules content:',
             error
         );
     });
@@ -59,7 +59,7 @@ describe('getRulesCmsContent', () => {
 
         await expect(getRulesCmsContent()).resolves.toBeNull();
         expect(console.error).toHaveBeenCalledWith(
-            'Error fetching Zasady content:',
+            'Error fetching rules content:',
             error
         );
     });

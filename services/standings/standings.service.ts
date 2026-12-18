@@ -2,11 +2,11 @@ import 'server-only';
 
 import type { StandingsReturnType } from '@/db/models/standings';
 import type {
-    TabelaPlayoffBracketType,
-    TabelaPlayoffMatchupType,
-    TabelaPlayoffStageType,
-    TabelaStandingsRowType
-} from '@/services/tabela/tabela.types';
+    StandingsPlayoffBracketType,
+    StandingsPlayoffMatchupType,
+    StandingsPlayoffStageType,
+    StandingsRowType
+} from '@/services/standings/standings.types';
 
 import { cacheLife, cacheTag } from 'next/cache';
 
@@ -20,14 +20,14 @@ import { CACHE_TAGS } from '@/services/cache/cache.constants';
 import {
     PLAYOFF_STAGE_ROUNDS,
     STANDINGS_NOT_FOUND
-} from '@/services/tabela/tabela.constants';
-import { resolvePlayoffResult } from '@/services/tabela/tabela.utils';
+} from '@/services/standings/standings.constants';
+import { resolvePlayoffResult } from '@/services/standings/standings.utils';
 
 import '@/db/models/ligue-groups';
 
 const dbClient = new DBClient();
 
-async function getInitialStandings(): Promise<TabelaStandingsRowType[]> {
+async function getInitialStandings(): Promise<StandingsRowType[]> {
     try {
         const users = await UserModel.getAllUsers();
         return users
@@ -55,7 +55,7 @@ async function getInitialStandings(): Promise<TabelaStandingsRowType[]> {
     }
 }
 
-async function getCachedMegaligaStandings(): Promise<TabelaStandingsRowType[]> {
+async function getCachedMegaligaStandings(): Promise<StandingsRowType[]> {
     'use cache';
 
     cacheLife('days');
@@ -95,9 +95,7 @@ async function getCachedMegaligaStandings(): Promise<TabelaStandingsRowType[]> {
     });
 }
 
-export async function getMegaligaStandings(): Promise<
-    TabelaStandingsRowType[]
-> {
+export async function getMegaligaStandings(): Promise<StandingsRowType[]> {
     try {
         return await getCachedMegaligaStandings();
     } catch (error) {
@@ -107,8 +105,8 @@ export async function getMegaligaStandings(): Promise<
 }
 
 async function getCachedPlayoffStage(
-    stage: TabelaPlayoffStageType
-): Promise<TabelaPlayoffMatchupType[]> {
+    stage: StandingsPlayoffStageType
+): Promise<StandingsPlayoffMatchupType[]> {
     'use cache';
 
     cacheLife('days');
@@ -173,16 +171,19 @@ async function getCachedPlayoffStage(
         });
 }
 
-async function getPlayoffStage(stage: TabelaPlayoffStageType) {
+async function getPlayoffStage(stage: StandingsPlayoffStageType) {
     try {
         return await getCachedPlayoffStage(stage);
     } catch (error) {
-        console.error(`Error fetching Tabela playoff stage ${stage}:`, error);
+        console.error(
+            `Error fetching playoff standings stage ${stage}:`,
+            error
+        );
         return null;
     }
 }
 
-export async function getPlayoffBracket(): Promise<TabelaPlayoffBracketType> {
+export async function getPlayoffBracket(): Promise<StandingsPlayoffBracketType> {
     const [semifinals, finals, thirdPlaceMatchups] = await Promise.all([
         getPlayoffStage('semifinal'),
         getPlayoffStage('final'),

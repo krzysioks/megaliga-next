@@ -1,5 +1,5 @@
-import type { TabelaPlayoffBracketType } from '@/services/tabela/tabela.types';
+import type { StandingsPlayoffBracketType } from '@/services/standings/standings.types';
 
 export interface PlayoffBracketProps {
-    bracket: TabelaPlayoffBracketType | null;
+    bracket: StandingsPlayoffBracketType | null;
 }

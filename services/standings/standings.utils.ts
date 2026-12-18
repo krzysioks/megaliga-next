@@ -1,7 +1,7 @@
 import type {
     ResolvePlayoffResultParamsType,
-    TabelaPlayoffMatchupResultType
-} from '@/services/tabela/tabela.types';
+    StandingsPlayoffMatchupResultType
+} from '@/services/standings/standings.types';
 
 export function isFiniteScore(
     score: number | null | undefined
@@ -11,7 +11,7 @@ export function isFiniteScore(
 
 export function resolvePlayoffResult(
     params: ResolvePlayoffResultParamsType
-): TabelaPlayoffMatchupResultType | null {
+): StandingsPlayoffMatchupResultType | null {
     const scores = [
         params.firstLeg.teamOne.score,
         params.firstLeg.teamTwo.score,

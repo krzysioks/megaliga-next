@@ -1,10 +1,10 @@
-import type { TabelaStandingsRowType } from '@/services/tabela/tabela.types';
+import type { StandingsRowType } from '@/services/standings/standings.types';
 
 export type MegaligaStandingsColumnKeyType = Exclude<
-    keyof TabelaStandingsRowType,
+    keyof StandingsRowType,
     'userId'
 >;
 
 export interface MegaligaStandingsProps {
-    rows: readonly TabelaStandingsRowType[];
+    rows: readonly StandingsRowType[];
 }

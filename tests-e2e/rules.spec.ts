@@ -72,7 +72,7 @@ test('Should show only the heading when no rules or renderable blocks are availa
     await expect(page.getByRole('article')).toHaveCount(0);
     expect(browserErrors).toEqual({ page: [], console: [] });
     const serverLog = await readServerLog();
-    expect(serverLog).not.toContain('Error fetching Zasady content:');
+    expect(serverLog).not.toContain('Error fetching rules content:');
     expect(serverLog).not.toContain('Error fetching rules CMS content:');
 });
 

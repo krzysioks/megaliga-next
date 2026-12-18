@@ -1,6 +1,6 @@
 import 'server-only';
 
-import type { RulesCmsContentReturnType } from '@/services/zasady/zasady.types';
+import type { RulesCmsContentReturnType } from '@/services/rules/rules.types';
 
 import { cacheLife, cacheTag } from 'next/cache';
 
@@ -23,7 +23,7 @@ export async function getRulesCmsContent(): Promise<RulesCmsContentReturnType> {
     try {
         return await getCachedRulesCmsContent();
     } catch (error) {
-        console.error('Error fetching Zasady content:', error);
+        console.error('Error fetching rules content:', error);
         return null;
     }
 }

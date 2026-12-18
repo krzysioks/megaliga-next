@@ -1,4 +1,4 @@
 export {
     getMegaligaStandings,
     getPlayoffBracket
-} from '@/services/tabela/tabela.service';
+} from '@/services/standings/standings.service';
