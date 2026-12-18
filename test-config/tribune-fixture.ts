@@ -94,9 +94,18 @@ const regularMatches = Array.from({ length: 6 }, (_, index) => ({
     userOneScore: index === 0 ? 0 : 51 + index,
     userTwoScore: index === 0 ? 0 : 41 + index
 }));
+export const TRIBUNE_E2E_PLAYOFF_SCORES = {
+    final: { userOneScore: 61, userTwoScore: 54 },
+    thirdPlace: { userOneScore: 58, userTwoScore: 52 }
+};
+
 const playoffMatches = [
-    { _id: fixtureId(1), stage: 'final', userOneScore: 61, userTwoScore: 54 },
-    { _id: fixtureId(2), stage: '3rdplace', userOneScore: 58, userTwoScore: 52 }
+    { _id: fixtureId(1), stage: 'final', ...TRIBUNE_E2E_PLAYOFF_SCORES.final },
+    {
+        _id: fixtureId(2),
+        stage: '3rdplace',
+        ...TRIBUNE_E2E_PLAYOFF_SCORES.thirdPlace
+    }
 ].map((match, index) => ({
     ...match,
     roundNumber: playoffRound,
