@@ -7,6 +7,10 @@ import mongoose from 'mongoose';
 
 import { DBClient } from '@/db/db-client';
 import { STARTING_LINEUP_PLAYER_COUNT } from '@/db/db.constants';
+import {
+    DatabaseRecordNotFoundError,
+    InvalidReferenceError
+} from '@/db/db.errors';
 import { createCalculationDetails } from '@/db/models/__test__/fixtures/calculation-details';
 import ScheduleModel from '@/db/models/games/schedule';
 import ScoreDetailsModel, {
@@ -211,18 +215,20 @@ describe('Test ScoreDetailsModel methods and static functions', () => {
     });
 
     describe('getScoreDetailsByScheduleAndRoundId', () => {
-        test('Should throw error if invalid scheduleId is provided', async () => {
+        test('Should throw an invalid reference error if invalid scheduleId is provided', async () => {
             const invalidScheduleId = new mongoose.Types.ObjectId().toString();
+            const read = ScoreDetailsModel.getScoreDetailsByScheduleAndRoundId(
+                invalidScheduleId,
+                1
+            );
 
-            await expect(
-                ScoreDetailsModel.getScoreDetailsByScheduleAndRoundId(
-                    invalidScheduleId,
-                    1
-                )
-            ).rejects.toThrow(`Invalid scheduleId: ${invalidScheduleId}`);
+            await expect(read).rejects.toBeInstanceOf(InvalidReferenceError);
+            await expect(read).rejects.toThrow(
+                `Invalid scheduleId: ${invalidScheduleId} for roundNumber: 1`
+            );
         });
 
-        test('Should throw error if score details document not found', async () => {
+        test('Should throw an invalid reference error if the schedule belongs to another round', async () => {
             const userOne = await new UserModel(createUserData(10)).save();
             const userTwo = await new UserModel(createUserData(11)).save();
 
@@ -235,15 +241,41 @@ describe('Test ScoreDetailsModel methods and static functions', () => {
                 userTwoScore: 40
             }).save();
 
-            const missingRoundNumber = 99;
+            const otherRoundNumber = 99;
+            const read = ScoreDetailsModel.getScoreDetailsByScheduleAndRoundId(
+                schedule._id.toString(),
+                otherRoundNumber
+            );
 
-            await expect(
-                ScoreDetailsModel.getScoreDetailsByScheduleAndRoundId(
-                    schedule._id.toString(),
-                    missingRoundNumber
-                )
-            ).rejects.toThrow(
-                `Score details for scheduleId: ${schedule._id.toString()} and roundNumber: ${missingRoundNumber} not found`
+            await expect(read).rejects.toBeInstanceOf(InvalidReferenceError);
+            await expect(read).rejects.toThrow(
+                `Invalid scheduleId: ${schedule._id.toString()} for roundNumber: ${otherRoundNumber}`
+            );
+        });
+
+        test('Should throw a record not found error if score details document not found', async () => {
+            const userOne = await new UserModel(createUserData(10)).save();
+            const userTwo = await new UserModel(createUserData(11)).save();
+
+            const roundNumber = 4;
+            const schedule = await new ScheduleModel({
+                userOneId: userOne._id.toString(),
+                userTwoId: userTwo._id.toString(),
+                roundNumber,
+                ligueGroupsId: new mongoose.Types.ObjectId().toString(),
+                userOneScore: 50,
+                userTwoScore: 40
+            }).save();
+            const read = ScoreDetailsModel.getScoreDetailsByScheduleAndRoundId(
+                schedule._id.toString(),
+                roundNumber
+            );
+
+            await expect(read).rejects.toBeInstanceOf(
+                DatabaseRecordNotFoundError
+            );
+            await expect(read).rejects.toThrow(
+                `Score details for scheduleId: ${schedule._id.toString()} and roundNumber: ${roundNumber} not found`
             );
         });
 

@@ -14,8 +14,8 @@ import MegaligaScoresCmsModel from '@/db/models/cms/megaliga-scores-cms';
 import ScheduleModel from '@/db/models/games/schedule';
 import SchedulePlayoffModel from '@/db/models/games/schedule-playoff';
 import LigueGroupsModel from '@/db/models/ligue-groups';
-import SeasonOpsModel from '@/db/models/season-ops';
 import { CACHE_TAGS } from '@/services/cache/cache.constants';
+import { isRoundPublished } from '@/services/services.utils';
 
 const dbClient = new DBClient();
 
@@ -65,23 +65,6 @@ async function getPlayoffMatches(roundNumber: number) {
     } catch (error) {
         if (error instanceof DatabaseRecordNotFoundError) {
             return [];
-        }
-
-        throw error;
-    }
-}
-
-async function isRoundPublished(
-    params: RoundResultsParamsType
-): Promise<boolean> {
-    try {
-        return await SeasonOpsModel.getScoreCalculationStatusByRound(
-            params.roundNumber,
-            params.seasonStage
-        );
-    } catch (error) {
-        if (error instanceof DatabaseRecordNotFoundError) {
-            return false;
         }
 
         throw error;

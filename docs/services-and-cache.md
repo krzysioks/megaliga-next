@@ -26,6 +26,8 @@ The [Standings service](../services/standings/standings.service.ts) uses `days` 
 
 The Results service caches CMS content and matches separately for each stage and round using `days`. CMS content depends on `scoresCms` and `publicData`. Matches depend on `publicData`, `season`, `teams`, and the selected stage's schedule tag. Regular-season matches also depend on `groups`. Scheduled games stay visible before publication and after withdrawal, with their scores withheld until the round is published. A failure in either read leaves the other dataset available.
 
+The [Score Details service](../services/score-details/score-details.service.ts) caches both teams together with the `days` profile, keyed by stage, round, and schedule ID. It depends on `publicData`, `season`, `teams`, `players`, and the selected stage's schedule tag. Rider names appear in the heat table and set play descriptions. A valid match has visible details only while its round is published. A schedule ID missing from the requested stage or round returns a not-found result. The public service handles unexpected read failures outside the cache. Score and set play corrections affect both Wyniki pages and use the same invalidation tags.
+
 Prerender public sections from cached service reads using the Node runtime for Mongoose. Supply the build with the intended seeded MongoDB data and image configuration so the initial HTML includes the available content. Keep draft visibility and generated orders in separate cache entries, and resolve visibility on each server render through the public read. Pass the resolved visibility to the order read and its fallback.
 
 ## Future mutation checklist
@@ -43,6 +45,7 @@ The table below assigns invalidation responsibilities to future writes. The prod
 | --- | --- |
 | Set either current champion | `champions` |
 | Edit a current public team name, coach name, or logo | `teams` |
+| Edit a rider name used in match details | `players` |
 | Calculate regular-season scores and publish completion | `regularSeasonSchedule`, `season` |
 | Calculate playoff scores and publish completion | `playoffSchedule`, `season` |
 | Update saved standings, including after score publication or correction | `standings` |

@@ -29,6 +29,10 @@ import {
     CALCULATION_ROLES,
     SET_PLAY_CONTRIBUTION_TYPES
 } from '@/db/db.constants';
+import {
+    DatabaseRecordNotFoundError,
+    InvalidReferenceError
+} from '@/db/db.errors';
 import { areRoundScoresComplete, getSetPlaysDetails } from '@/db/db.utils';
 import SchedulePlayoffModel, {
     SchedulePlayoffType
@@ -583,11 +587,14 @@ scoreDetailsPlayoffSchema.static(
     ) {
         try {
             const isValidScheduleId = await SchedulePlayoffModel.exists({
-                _id: scheduleId
+                _id: scheduleId,
+                roundNumber
             });
 
             if (!isValidScheduleId) {
-                throw new Error(`Invalid scheduleId: ${scheduleId}`);
+                throw new InvalidReferenceError(
+                    `Invalid scheduleId: ${scheduleId} for roundNumber: ${roundNumber}`
+                );
             }
 
             const document: PopulatedFindType | null = await this.findOne({
@@ -621,7 +628,7 @@ scoreDetailsPlayoffSchema.static(
                 .exec();
 
             if (!document) {
-                throw new Error(
+                throw new DatabaseRecordNotFoundError(
                     `Score details for scheduleId: ${scheduleId} and roundNumber: ${roundNumber} not found`
                 );
             }
@@ -670,7 +677,12 @@ scoreDetailsPlayoffSchema.static(
                 userTwoScore: document.scheduleId?.userTwoScore
             };
         } catch (error) {
-            console.error('Error fetching score details playoff:', error);
+            if (
+                !(error instanceof InvalidReferenceError) &&
+                !(error instanceof DatabaseRecordNotFoundError)
+            ) {
+                console.error('Error fetching score details playoff:', error);
+            }
             throw error;
         }
     }

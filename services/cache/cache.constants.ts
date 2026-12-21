@@ -2,6 +2,7 @@ export const CACHE_TAGS = {
     publicData: 'public-data',
     champions: 'champions',
     teams: 'teams',
+    players: 'players',
     season: 'season',
     standings: 'standings',
     regularSeasonSchedule: 'schedule:regularSeason',

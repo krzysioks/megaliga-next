@@ -4,6 +4,10 @@ import mongoose from 'mongoose';
 
 import { DBClient } from '@/db/db-client';
 import { STARTING_LINEUP_PLAYER_COUNT } from '@/db/db.constants';
+import {
+    DatabaseRecordNotFoundError,
+    InvalidReferenceError
+} from '@/db/db.errors';
 import { createCalculationDetails } from '@/db/models/__test__/fixtures/calculation-details';
 import ScheduleModel from '@/db/models/games/schedule';
 import SchedulePlayoffModel, {
@@ -299,18 +303,21 @@ describe('Test ScoreDetailsPlayoffModel methods and static functions', () => {
     });
 
     describe('getScoreDetailsByScheduleAndRoundId', () => {
-        test('Should throw error if invalid scheduleId is provided', async () => {
+        test('Should throw an invalid reference error if invalid scheduleId is provided', async () => {
             const invalidScheduleId = new mongoose.Types.ObjectId().toString();
-
-            await expect(
+            const read =
                 ScoreDetailsPlayoffModel.getScoreDetailsByScheduleAndRoundId(
                     invalidScheduleId,
                     1
-                )
-            ).rejects.toThrow(`Invalid scheduleId: ${invalidScheduleId}`);
+                );
+
+            await expect(read).rejects.toBeInstanceOf(InvalidReferenceError);
+            await expect(read).rejects.toThrow(
+                `Invalid scheduleId: ${invalidScheduleId} for roundNumber: 1`
+            );
         });
 
-        test('Should throw error if playoff score details document not found', async () => {
+        test('Should throw an invalid reference error if the playoff schedule belongs to another round', async () => {
             const userOne = await new UserModel(createUserData(10)).save();
             const userTwo = await new UserModel(createUserData(11)).save();
 
@@ -325,15 +332,45 @@ describe('Test ScoreDetailsPlayoffModel methods and static functions', () => {
                 stage: 'final'
             }).save();
 
-            const missingRoundNumber = 99;
-
-            await expect(
+            const otherRoundNumber = 99;
+            const read =
                 ScoreDetailsPlayoffModel.getScoreDetailsByScheduleAndRoundId(
                     schedule._id.toString(),
-                    missingRoundNumber
-                )
-            ).rejects.toThrow(
-                `Score details for scheduleId: ${schedule._id.toString()} and roundNumber: ${missingRoundNumber} not found`
+                    otherRoundNumber
+                );
+
+            await expect(read).rejects.toBeInstanceOf(InvalidReferenceError);
+            await expect(read).rejects.toThrow(
+                `Invalid scheduleId: ${schedule._id.toString()} for roundNumber: ${otherRoundNumber}`
+            );
+        });
+
+        test('Should throw a record not found error if playoff score details document not found', async () => {
+            const userOne = await new UserModel(createUserData(10)).save();
+            const userTwo = await new UserModel(createUserData(11)).save();
+
+            const roundNumber = 2;
+            const schedule = await new SchedulePlayoffModel({
+                userOneId: userOne._id.toString(),
+                userTwoId: userTwo._id.toString(),
+                roundNumber,
+                userOneScore: 55,
+                userTwoScore: 35,
+                userOneSeed: 1,
+                userTwoSeed: 4,
+                stage: 'final'
+            }).save();
+            const read =
+                ScoreDetailsPlayoffModel.getScoreDetailsByScheduleAndRoundId(
+                    schedule._id.toString(),
+                    roundNumber
+                );
+
+            await expect(read).rejects.toBeInstanceOf(
+                DatabaseRecordNotFoundError
+            );
+            await expect(read).rejects.toThrow(
+                `Score details for scheduleId: ${schedule._id.toString()} and roundNumber: ${roundNumber} not found`
             );
         });
 

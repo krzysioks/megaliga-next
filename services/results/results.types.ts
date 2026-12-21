@@ -1,13 +1,7 @@
 import type { MegaligaScoresCmsType } from '@/db/models/cms/megaliga-scores-cms';
 import type { ScheduleByRoundReturnType } from '@/db/models/games/schedule';
 
-export interface RoundResultsParamsType {
-    roundNumber: number;
-    seasonStage: Extract<
-        MegaligaScoresCmsType['seasonStage'],
-        'regularSeason' | 'playoff'
-    >;
-}
+export type { SeasonRoundParamsType as RoundResultsParamsType } from '@/services/services.types';
 
 export interface RoundResultsMatchType extends Pick<
     ScheduleByRoundReturnType,
