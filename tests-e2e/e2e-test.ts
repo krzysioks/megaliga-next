@@ -2,6 +2,7 @@ import type {
     BrowserErrorsType,
     CacheExpirationParamsType
 } from '@/tests-e2e/e2e-test.types';
+import type { Page } from '@playwright/test';
 import type { Db } from 'mongodb';
 
 import { readFile } from 'node:fs/promises';
@@ -74,4 +75,12 @@ export async function expireCache(params: CacheExpirationParamsType) {
         data: params.tag
     });
     expect(response.status()).toBe(204);
+}
+
+export async function expectPageFits(page: Page) {
+    const fits = await page.evaluate(() => {
+        const root = document.documentElement;
+        return root.scrollWidth === root.clientWidth;
+    });
+    expect(fits).toBe(true);
 }

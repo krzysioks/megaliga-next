@@ -3,7 +3,11 @@ import type { Locator, Page } from '@playwright/test';
 import { expect } from '@playwright/test';
 
 import { CACHE_TAGS } from '@/services/cache/cache.constants';
-import { E2E_HOME_TEAM } from '@/test-config/e2e.constants';
+import {
+    E2E_HOME_TEAM,
+    E2E_MAIN_SKELETON_SELECTOR,
+    E2E_SKELETON_SELECTOR
+} from '@/test-config/e2e.constants';
 import {
     clearTabelaFixture,
     correctTabelaFinal,
@@ -15,7 +19,7 @@ import {
     replaceTribuneChampion,
     seedTribuneFixture
 } from '@/test-config/tribune-fixture';
-import { expireCache, test } from '@/tests-e2e/e2e-test';
+import { expectPageFits, expireCache, test } from '@/tests-e2e/e2e-test';
 
 const standingsRoute = '/tabela/megaliga';
 const playoffsRoute = '/tabela/playoffs';
@@ -70,14 +74,6 @@ function getTableDimensions(table: Locator) {
     });
 }
 
-async function expectPageFits(page: Page) {
-    const fits = await page.evaluate(() => {
-        const root = document.documentElement;
-        return root.scrollWidth === root.clientWidth;
-    });
-    expect(fits).toBe(true);
-}
-
 function getTextLineCount(cell: Locator) {
     return cell.evaluate(element => {
         const range = document.createRange();
@@ -106,7 +102,7 @@ test('Should keep both Tabela headings visible when no standings or playoff matc
         const main = page.getByRole('main');
         await expect(main.getByRole('heading')).toHaveText([heading]);
         await expect(main.getByRole('table')).toHaveCount(0);
-        await expect(main.locator('[data-slot="skeleton"]')).toHaveCount(0);
+        await expect(main.locator(E2E_SKELETON_SELECTOR)).toHaveCount(0);
         await expect(page.getByRole('contentinfo')).toBeVisible();
     }
 
@@ -198,7 +194,7 @@ test('Should reserve the same standings columns and standard row heights while l
         .getByRole('main')
         .locator('table')
         .filter({
-            has: page.locator('[data-slot="skeleton"]')
+            has: page.locator(E2E_SKELETON_SELECTOR)
         });
     await expect(fallback).toBeVisible();
     const loading = await getTableDimensions(fallback);
@@ -213,7 +209,7 @@ test('Should reserve the same standings columns and standard row heights while l
     // A long team name may expand its own row after the skeleton disappears.
     expect(loaded.rowHeights.slice(2)).toEqual(loading.rowHeights.slice(2));
     expect(loaded.rowHeights[1]).toBeGreaterThanOrEqual(loading.rowHeights[1]);
-    await expect(page.locator('main [data-slot="skeleton"]')).toHaveCount(0);
+    await expect(page.locator(E2E_MAIN_SKELETON_SELECTOR)).toHaveCount(0);
 });
 
 test('Should show scheduled playoff teams, reveal each published game, and name the champion by seed', async ({

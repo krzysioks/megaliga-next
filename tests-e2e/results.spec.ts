@@ -8,7 +8,11 @@ import ScheduleModel from '@/db/models/games/schedule';
 import SchedulePlayoffModel from '@/db/models/games/schedule-playoff';
 import SeasonOpsModel from '@/db/models/season-ops';
 import { CACHE_TAGS } from '@/services/cache/cache.constants';
-import { E2E_HOME_TEAM } from '@/test-config/e2e.constants';
+import {
+    E2E_BREADCRUMB_NAME,
+    E2E_HOME_TEAM,
+    E2E_MAIN_SKELETON_SELECTOR
+} from '@/test-config/e2e.constants';
 import {
     RESULTS_E2E_CMS,
     RESULTS_E2E_CMS_RECORDS,
@@ -20,7 +24,11 @@ import {
     TRIBUNE_E2E_PLAYOFF_SCORES,
     tribuneFixtureTeams
 } from '@/test-config/tribune-fixture';
-import { expireCache, test as base } from '@/tests-e2e/e2e-test';
+import {
+    expectPageFits,
+    expireCache,
+    test as base
+} from '@/tests-e2e/e2e-test';
 
 const { regular, playoff } = RESULTS_E2E_ROUNDS;
 const cmsCollection = MegaligaScoresCmsModel.collection.name;
@@ -33,7 +41,6 @@ const cmsRounds = cmsRecords.map(({ roundNumber, seasonStage }) => ({
 }));
 const [homeTeam, awayTeam] = tribuneFixtureTeams;
 const scheduleLabel = 'Terminarz Ekstraligi';
-const skeletonSelector = 'main [data-slot="skeleton"]';
 const test = base.extend<{
     tribuneScenario: TribuneFixtureScenarioType;
     expectNoRoundErrors: () => Promise<void>;
@@ -131,7 +138,7 @@ for (const round of stageRounds) {
             );
             await expect(
                 page
-                    .getByRole('navigation', { name: 'Ścieżka nawigacji' })
+                    .getByRole('navigation', { name: E2E_BREADCRUMB_NAME })
                     .locator('[aria-current="page"]')
             ).toHaveText(round.label);
 
@@ -192,13 +199,7 @@ for (const round of stageRounds) {
                     )
                 ).toBeGreaterThan(1);
             }
-            expect(
-                await page.evaluate(
-                    () =>
-                        document.documentElement.scrollWidth ===
-                        document.documentElement.clientWidth
-                )
-            ).toBe(true);
+            await expectPageFits(page);
             await expectNoRoundErrors();
         });
 
@@ -218,7 +219,9 @@ for (const round of stageRounds) {
                 table.getByText(round.score, { exact: true })
             ).toBeVisible();
             await expect(schedule(page)).toHaveCount(0);
-            await expect(page.locator(skeletonSelector)).toHaveCount(0);
+            await expect(page.locator(E2E_MAIN_SKELETON_SELECTOR)).toHaveCount(
+                0
+            );
             await expectNoRoundErrors();
         });
 
@@ -236,7 +239,9 @@ for (const round of stageRounds) {
             await page.goto(round.path);
             await expect(schedule(page)).toContainText(round.cmsText);
             await expect(page.getByRole('table')).toHaveCount(0);
-            await expect(page.locator(skeletonSelector)).toHaveCount(0);
+            await expect(page.locator(E2E_MAIN_SKELETON_SELECTOR)).toHaveCount(
+                0
+            );
             await expectNoRoundErrors();
         });
 
@@ -259,7 +264,9 @@ for (const round of stageRounds) {
             await expect(page.getByRole('heading', { level: 1 })).toHaveText(
                 round.label
             );
-            await expect(page.locator(skeletonSelector)).toHaveCount(0);
+            await expect(page.locator(E2E_MAIN_SKELETON_SELECTOR)).toHaveCount(
+                0
+            );
             await expect(schedule(page)).toHaveCount(0);
             await expect(page.getByRole('table')).toHaveCount(0);
             await expectNoRoundErrors();
@@ -310,13 +317,13 @@ for (const round of stageRounds) {
         );
         await expect(
             page
-                .getByRole('navigation', { name: 'Ścieżka nawigacji' })
+                .getByRole('navigation', { name: E2E_BREADCRUMB_NAME })
                 .locator('[aria-current="page"]')
         ).toHaveText(round.label);
         const table = page.getByRole('table', { name: round.label });
         await expect(schedule(page)).toBeHidden();
         await expect(table).toBeHidden();
-        await expect(page.locator(skeletonSelector)).toHaveCount(0);
+        await expect(page.locator(E2E_MAIN_SKELETON_SELECTOR)).toHaveCount(0);
 
         await page.unroute(documentRoute);
         await page.reload();

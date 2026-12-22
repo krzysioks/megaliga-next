@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test';
 
+import { E2E_BREADCRUMB_NAME } from '@/test-config/e2e.constants';
+
 const DESKTOP_NAVIGATION_BREAKPOINT = 1024;
 
 test('Should redirect the site entry to Trybuna and render the shared layout', async ({
@@ -119,7 +121,7 @@ test('Should render the boundary rounds and history years and reject invalid URL
         );
         if (url.startsWith('/wyniki/')) {
             const breadcrumbs = page.getByRole('navigation', {
-                name: 'Ścieżka nawigacji'
+                name: E2E_BREADCRUMB_NAME
             });
             await expect(
                 breadcrumbs.getByRole('listitem').filter({ hasText: heading })

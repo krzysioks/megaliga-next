@@ -8,7 +8,10 @@ import { expect } from '@playwright/test';
 
 import MegaligaRulesCmsModel from '@/db/models/cms/megaliga-rules-cms';
 import { CACHE_TAGS } from '@/services/cache/cache.constants';
-import { E2E_TEAM_LOGO } from '@/test-config/e2e.constants';
+import {
+    E2E_SKELETON_SELECTOR,
+    E2E_TEAM_LOGO
+} from '@/test-config/e2e.constants';
 import {
     replaceTribuneChampion,
     seedTribuneFixture
@@ -17,7 +20,11 @@ import {
     ZASADY_E2E_CONTENT,
     ZASADY_E2E_MEDIA
 } from '@/test-config/zasady-content-fixture';
-import { expireCache, test as base } from '@/tests-e2e/e2e-test';
+import {
+    expectPageFits,
+    expireCache,
+    test as base
+} from '@/tests-e2e/e2e-test';
 
 const test = base.extend<{ rules: Collection<MegaligaRulesCmsType> }>({
     rules: async ({ database, request }, provide) => {
@@ -56,7 +63,7 @@ test('Should show only the heading when no rules or renderable blocks are availa
         'Zasady'
     ]);
     await expect(page.getByRole('article')).toHaveCount(0);
-    await expect(page.locator('[data-slot="skeleton"]')).toHaveCount(0);
+    await expect(page.locator(E2E_SKELETON_SELECTOR)).toHaveCount(0);
     await expect(page.getByRole('contentinfo')).toBeVisible();
     await rules.insertOne({
         content: {
@@ -355,11 +362,7 @@ test('Should render standard CMS blocks without horizontal page overflow', async
     const footer = page.getByRole('contentinfo');
     await footer.scrollIntoViewIfNeeded();
     await expect(footer).toBeInViewport();
-    const hasPageOverflow = await page.evaluate(() => {
-        const { scrollWidth, clientWidth } = document.documentElement;
-        return scrollWidth > clientWidth;
-    });
-    expect(hasPageOverflow).toBe(false);
+    await expectPageFits(page);
     const outOfBoundsMedia = await article.evaluate(panel => {
         const panelBounds = panel.getBoundingClientRect();
         const { paddingLeft, paddingRight } = getComputedStyle(panel);

@@ -1,6 +1,10 @@
 import { expect, test } from '@playwright/test';
 
-import { E2E_HOME_TEAM } from '@/test-config/e2e.constants';
+import {
+    E2E_BREADCRUMB_NAME,
+    E2E_HOME_TEAM,
+    E2E_MAIN_SKELETON_SELECTOR
+} from '@/test-config/e2e.constants';
 
 const regularSeasonRound = '/wyniki/megaliga/kolejka/5';
 const playoffRound = '/wyniki/playoffs/kolejka/4';
@@ -51,7 +55,7 @@ test('Should open a Megaliga match from the team cell and return to its round', 
     );
 
     const breadcrumbs = page.getByRole('navigation', {
-        name: 'Ścieżka nawigacji'
+        name: E2E_BREADCRUMB_NAME
     });
     await expect(breadcrumbs.locator('[aria-current="page"]')).toContainText(
         'mecz'
@@ -78,7 +82,7 @@ test('Should open an unpublished playoff match with the keyboard', async ({
     );
     await expect(
         page
-            .getByRole('navigation', { name: 'Ścieżka nawigacji' })
+            .getByRole('navigation', { name: E2E_BREADCRUMB_NAME })
             .getByRole('link', { name: 'wyniki - 4 kolejka playoff' })
     ).toHaveAttribute('href', playoffRound);
 });
@@ -94,7 +98,7 @@ test('Should open a scheduled match with missing details directly', async ({
         'wyniki - 5 kolejka'
     );
     await expect(page.getByRole('main').getByRole('table')).toHaveCount(0);
-    await expect(page.locator('main [data-slot="skeleton"]')).toHaveCount(0);
+    await expect(page.locator(E2E_MAIN_SKELETON_SELECTOR)).toHaveCount(0);
 });
 
 test('Should reject a match URL with an invalid stage, round or ID', async ({
