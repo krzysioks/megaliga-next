@@ -47,7 +47,7 @@ test('Should open a Megaliga match from the team cell and return to its round', 
         documentStart
     );
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-        'wyniki - mecz'
+        'wyniki - 5 kolejka'
     );
 
     const breadcrumbs = page.getByRole('navigation', {
@@ -83,15 +83,18 @@ test('Should open an unpublished playoff match with the keyboard', async ({
     ).toHaveAttribute('href', playoffRound);
 });
 
-test('Should open a well-formed match URL directly', async ({ page }) => {
+test('Should open a scheduled match with missing details directly', async ({
+    page
+}) => {
     const response = await page.goto(
-        `${regularSeasonRound}/mecz/abcdefabcdefabcdefabcdef`
+        `${regularSeasonRound}/mecz/${firstMatchId}`
     );
     expect(response?.status()).toBe(200);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-        'wyniki - mecz'
+        'wyniki - 5 kolejka'
     );
     await expect(page.getByRole('main').getByRole('table')).toHaveCount(0);
+    await expect(page.locator('main [data-slot="skeleton"]')).toHaveCount(0);
 });
 
 test('Should reject a match URL with an invalid stage, round or ID', async ({
@@ -100,7 +103,8 @@ test('Should reject a match URL with an invalid stage, round or ID', async ({
     for (const path of [
         `/wyniki/inne/kolejka/5/mecz/${firstMatchId}`,
         `/wyniki/playoffs/kolejka/5/mecz/${firstMatchId}`,
-        `${regularSeasonRound}/mecz/invalid`
+        `${regularSeasonRound}/mecz/invalid`,
+        `${regularSeasonRound}/mecz/abcdefabcdefabcdefabcdef`
     ]) {
         await page.goto(path);
         await expect(page.getByRole('heading', { name: '404' })).toBeVisible();

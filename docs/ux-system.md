@@ -19,6 +19,7 @@ The [root layout](../app/layout.tsx) centers the shared content container with `
 | Dashboard | Stack sections in one column, with Centrum Akcji first. | Use two equal columns for the main widgets. Let the statistics chart and summary table each span both columns. |
 | Drużyny | Stack team cards and use tabs to switch between rosters. | Stack wide team cards. Place team details and both rosters side by side inside each card. |
 | Wyniki round overview | Use the available width for the schedule and results. | Center the schedule and results in a narrow column. |
+| Wyniki match details | Stack the home panel above the away panel. Show the rider, heat, and set play columns. | Place the teams side by side and include the comment column. |
 | Tabela playoff | Stack bracket sections in reading order. | Use three columns, with the final between the semifinals and the third-place match below the final. |
 
 ## Flexbox and grid
@@ -52,6 +53,8 @@ Match each skeleton's columns, spacing, logo space, row heights, and scroll view
 
 On Wyniki round pages, the schedule may be missing. Keep the heading and breadcrumbs visible while both reads run, then reveal the available panels together. An empty fallback lets the score table appear in its final position.
 
+On Wyniki match pages, keep the round heading and return link visible while one fallback reserves space for the matchup and both team panels.
+
 While the playoff schedule is pending, use the standard bracket layout with four matchup placeholders.
 
-Omit an optional widget when its dataset is empty or unavailable, and keep the page heading and shared shell available. Keep a saved score of zero visible. Leave missing scores empty in playoff matchups and show an em dash for missing scores in other tables.
+Omit an optional widget when its dataset is empty or unavailable, and keep the page heading and shared shell available. Keep a saved score of zero visible. Leave missing scores empty in playoff matchups and Wyniki match details. Show an em dash for missing scores in other tables.
