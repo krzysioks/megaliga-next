@@ -84,7 +84,8 @@ for (const [round, otherStage] of [
 ]) {
     test.describe(round.label, () => {
         const { home, away, id, homeScore, awayScore } = round.normal;
-        const matchPath = `${round.path}/mecz/${id.toHexString()}`;
+        const matchSlug = 'copper-lions-vs-dune-riders';
+        const matchPath = `${round.path}/mecz/${matchSlug}`;
         const matchup = `${home.teamName} : ${away.teamName}`;
         const expectRoundReturn = async (page: Page) => {
             await expect(page.getByRole('heading', { level: 1 })).toHaveText(
@@ -140,7 +141,9 @@ for (const [round, otherStage] of [
                     panel.getByText('Zagrywki:', { exact: true })
                 ).toBeVisible();
                 await expect(
-                    panel.getByText(/PN - Jan Wrona.*Taktyczna:/)
+                    panel.getByText(
+                        /PN - Jan Wrona; KB - Adam Lis; P - Igor Kot; Taktyczna$/
+                    )
                 ).toBeVisible();
 
                 const table = panel.getByRole('table', { name: team.teamName });
@@ -307,7 +310,7 @@ for (const [round, otherStage] of [
             await expectRoundReturn(page);
             await expect(
                 getBreadcrumbs(page).locator('[aria-current="page"]')
-            ).toHaveText('mecz');
+            ).toHaveText('');
             const fallbackPanels = main.locator('section:visible').filter({
                 has: page.locator(E2E_SKELETON_SELECTOR)
             });
@@ -350,6 +353,44 @@ for (const [round, otherStage] of [
             await expectRoundReturn(page);
             await expectEmptyMatchDetails(page);
             expect(browserErrors).toEqual({ page: [], console: [] });
+        });
+
+        test('Should use the remaining team name in the heading and breadcrumb when one name is unavailable', async ({
+            page,
+            database
+        }) => {
+            await database.collection(round.detailCollection).updateOne(
+                { scheduleId: id },
+                { $unset: { 'teamOne.userId': '' } }
+            );
+            await page.goto(matchPath);
+
+            const main = page.getByRole('main');
+            await expect(main.getByRole('heading', { level: 2 })).toHaveText(
+                away.teamName
+            );
+            await expect(
+                getBreadcrumbs(page).locator('[aria-current="page"]')
+            ).toHaveText(away.teamName);
+            await expect(main.getByRole('table')).toHaveCount(2);
+        });
+
+        test('Should omit the matchup heading and keep score tables when both team names are unavailable', async ({
+            page,
+            database
+        }) => {
+            await database.collection(round.detailCollection).updateOne(
+                { scheduleId: id },
+                { $unset: { 'teamOne.userId': '', 'teamTwo.userId': '' } }
+            );
+            await page.goto(matchPath);
+
+            const main = page.getByRole('main');
+            await expect(main.getByRole('table')).toHaveCount(2);
+            await expect(main.getByRole('heading', { level: 2 })).toHaveCount(0);
+            await expect(
+                getBreadcrumbs(page).locator('[aria-current="page"]')
+            ).toHaveText('mecz');
         });
 
         test('Should hide saved details before the round is published', async ({
@@ -420,6 +461,7 @@ for (const [round, otherStage] of [
         }) => {
             for (const path of [
                 `${round.path}/mecz/${missingScheduleId}`,
+                `${round.wrongRoundPath}/mecz/${matchSlug}`,
                 `${round.wrongRoundPath}/mecz/${id.toHexString()}`,
                 `${round.path}/mecz/${otherStage.normal.id.toHexString()}`
             ]) {

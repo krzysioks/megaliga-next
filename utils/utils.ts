@@ -1,4 +1,7 @@
-import type { FormatSetPlaysParamsType } from '@/utils/utils.types';
+import type {
+    FormatMatchupLabelParamsType,
+    FormatSetPlaysParamsType
+} from '@/utils/utils.types';
 
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
@@ -12,6 +15,12 @@ export function cn(...inputs: ClassValue[]) {
     return twMerge(clsx(inputs));
 }
 
+export function formatMatchupLabel(params: FormatMatchupLabelParamsType) {
+    const teamNames = [params.homeTeamName.trim(), params.awayTeamName.trim()];
+
+    return teamNames.filter(Boolean).join(' : ');
+}
+
 export function formatSetPlaysComment(
     params: FormatSetPlaysParamsType
 ): string {
@@ -21,28 +30,50 @@ export function formatSetPlaysComment(
             player.extraligaPlayerName
         ])
     );
-    const getPlayerName = (playerId: string) => playerNames.get(playerId) ?? '';
+    const getPlayerName = (playerId: string) => playerNames.get(playerId)?.trim();
     const roleDescriptions = PLAYER_ROLE_LABELS.flatMap(([role, label]) => {
         const playerId =
             role === 'pn' ? params.roles?.pn.playerId : params.roles?.[role];
-        return playerId ? [`${label} - ${getPlayerName(playerId)}`] : [];
+        const playerName = playerId ? getPlayerName(playerId) : undefined;
+        return playerName ? [`${label} - ${playerName}`] : [];
     });
     const selectedPlayDescriptions = params.setPlays.map(setPlay => {
         const label = SET_PLAY_SHORT_LABELS[setPlay.type];
         const userData = setPlay.userData;
 
         if (!userData) {
-            return `${label}:`;
+            return label;
         }
         if ('replacedPlayerId' in userData) {
-            return `${label}: ${getPlayerName(userData.playerId)} za ${getPlayerName(userData.replacedPlayerId)}`;
+            const replacementName = getPlayerName(userData.playerId);
+            const replacedName = getPlayerName(userData.replacedPlayerId);
+            return replacementName && replacedName
+                ? `${label}: ${replacementName} za ${replacedName}`
+                : label;
         }
         if ('ownPlayerId' in userData) {
-            return `${label}: ${getPlayerName(userData.ownPlayerId)} vs ${getPlayerName(userData.opponentPlayerId)}`;
+            const ownName = getPlayerName(userData.ownPlayerId);
+            const opponentName = getPlayerName(userData.opponentPlayerId);
+            return ownName && opponentName
+                ? `${label}: ${ownName} vs ${opponentName}`
+                : label;
         }
         if ('leaderIdList' in userData) {
-            return `${label}: ${userData.leaderIdList.map(getPlayerName).join(', ')}`;
+            const leaderNames = userData.leaderIdList
+                .map(getPlayerName)
+                .filter(Boolean)
+                .join(', ');
+            return leaderNames ? `${label}: ${leaderNames}` : label;
         }
+        if ('minimum' in userData) {
+            return `${label}: ${userData.minimum}–${userData.maximum}`;
+        }
+
+        const playerName = getPlayerName(userData.playerId);
+        if (!playerName) {
+            return label;
+        }
+
         if ('attemptOne' in userData) {
             const firstTotal = Object.values(userData.attemptOne).reduce(
                 (sum, value) => sum + value,
@@ -52,13 +83,10 @@ export function formatSetPlaysComment(
                 (sum, value) => sum + value,
                 0
             );
-            return `${label}: ${getPlayerName(userData.playerId)} ${firstTotal}/${secondTotal}`;
+            return `${label}: ${playerName} ${firstTotal}/${secondTotal}`;
         }
-        if ('minimum' in userData) {
-            return `${label}: ${userData.minimum}–${userData.maximum}`;
-        }
-        return `${label}: ${getPlayerName(userData.playerId)}`;
+        return `${label}: ${playerName}`;
     });
 
-    return [...roleDescriptions, ...selectedPlayDescriptions].join(', ');
+    return [...roleDescriptions, ...selectedPlayDescriptions].join('; ');
 }

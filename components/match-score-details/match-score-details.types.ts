@@ -8,11 +8,11 @@ export interface MatchScoreRoundProps {
 export interface MatchScoreDetailsRequestProps extends MatchScoreRoundProps {
     roundNumber: number;
     seasonStage: 'regularSeason' | 'playoff';
-    scheduleId: string;
+    matchKey: string;
 }
 
 export interface MatchScoreDetailsProps extends MatchScoreRoundProps {
     matchup?: string;
+    loadingMatchHref?: string;
     children?: ReactNode;
-    loading?: boolean;
 }

@@ -1,5 +1,7 @@
+import type { ReactNode } from 'react';
+
 export interface BreadcrumbItemType {
-    label: string;
+    label: ReactNode;
     href?: string;
 }
 

@@ -40,7 +40,7 @@ test('Should open a Megaliga match from the team cell and return to its round', 
     const link = match.getByRole('link', {
         name: new RegExp(`${E2E_HOME_TEAM}.*Baltic Rockets`)
     });
-    const matchPath = `${regularSeasonRound}/mecz/${firstMatchId}`;
+    const matchPath = `${regularSeasonRound}/mecz/aurora-speedway-with-a-name-that-wraps-on-mobile-vs-baltic-rockets`;
 
     await expect(match.getByRole('link')).toHaveCount(1);
     await expect(link).toHaveAttribute('href', matchPath);
@@ -78,7 +78,7 @@ test('Should open an unpublished playoff match with the keyboard', async ({
     await link.focus();
     await page.keyboard.press('Enter');
     await expect(page).toHaveURL(
-        `${playoffRound}/mecz/7e5700000000000000000002`
+        `${playoffRound}/mecz/copper-lions-vs-dune-riders`
     );
     await expect(
         page

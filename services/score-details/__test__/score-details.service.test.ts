@@ -493,7 +493,7 @@ describe('getScoreDetails', () => {
                 );
             }
             expect(result.details.teamOne.setPlayDescriptions).toBe(
-                'PN - Rider Third, KB - Rider Fourth, P - Rider Fifth, Taktyczna:'
+                'PN - Rider Third; KB - Rider Fourth; P - Rider Fifth; Taktyczna'
             );
             expect(result.details.teamOne.players).toStrictEqual([
                 {

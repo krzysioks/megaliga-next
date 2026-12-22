@@ -38,7 +38,7 @@ export default function RootLayout(props: RootLayoutProps) {
                         <div className="absolute inset-0 bg-(--site-photo-overlay)" />
                     </div>
                     <Header />
-                    <main className="mx-auto w-full max-w-6xl flex-1 px-2 py-8 lg:px-6">
+                    <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col px-2 py-8 lg:px-6">
                         {children}
                     </main>
                     <Footer />

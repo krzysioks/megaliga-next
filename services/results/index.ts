@@ -1,1 +1,4 @@
-export { getRoundResults } from '@/services/results/results.service';
+export {
+    getRoundMatchIdBySlug,
+    getRoundResults
+} from '@/services/results/results.service';

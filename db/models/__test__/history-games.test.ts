@@ -884,10 +884,10 @@ describe('Test HistoryGamesModel methods and static functions', () => {
                     .exec();
 
             expect(firstScoreDetails?.teamOne.setPlays).toBe(
-                'PN - Player One, KB - Player Two, P - Player Three, GS: Player One, Muchomor:, GS: Player Five'
+                'PN - Player One; KB - Player Two; P - Player Three; GS: Player One; Muchomor; GS: Player Five'
             );
             expect(firstScoreDetails?.teamTwo.setPlays).toBe(
-                'PN - Player One, KB - Player Two, P - Player Three, MKC:'
+                'PN - Player One; KB - Player Two; P - Player Three; MKC'
             );
 
             const secondScoreDetails =
@@ -897,10 +897,10 @@ describe('Test HistoryGamesModel methods and static functions', () => {
                     .lean()
                     .exec();
             expect(secondScoreDetails?.teamOne.setPlays).toBe(
-                'PN - Player One, KB - Player Two, P - Player Three, Muchomor:'
+                'PN - Player One; KB - Player Two; P - Player Three; Muchomor'
             );
             expect(secondScoreDetails?.teamTwo.setPlays).toBe(
-                'PN - Player One, KB - Player Two, P - Player Three, MKC:'
+                'PN - Player One; KB - Player Two; P - Player Three; MKC'
             );
 
             expect(firstScoreDetails?.teamOne.score).toBe(44);
@@ -1325,9 +1325,9 @@ describe('Test HistoryGamesModel methods and static functions', () => {
                 ]
             });
             const rolesDescription =
-                'PN - Player One, KB - Player Two, P - Player Three';
+                'PN - Player One; KB - Player Two; P - Player Three';
             const archivedDescription =
-                'PN - Player One, KB - Player Two, P - Player Three, GS: Player One, Rezerwa Giełda: Player Five, NCD6: Player Two';
+                'PN - Player One; KB - Player Two; P - Player Three; GS: Player One; Rezerwa Giełda: Player Five; NCD6: Player Two';
 
             const firstMatchTeamOneDetails = createCalculationDetails();
             const firstMatchTeamTwoDetails = createCalculationDetails();

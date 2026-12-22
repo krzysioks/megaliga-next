@@ -1,5 +1,5 @@
 import { SetPlayEnumType } from '@/db/models/schema.types';
-import { formatSetPlaysComment } from '@/utils/utils';
+import { formatMatchupLabel, formatSetPlaysComment } from '@/utils/utils';
 
 const players = [
     { playerId: 'one', extraligaPlayerName: 'Bartosz Zmarzlik' },
@@ -10,7 +10,87 @@ const players = [
     { playerId: 'opponent', extraligaPlayerName: 'Jan Kvěch Nowak' }
 ];
 
+describe('formatMatchupLabel', () => {
+    test.each([
+        [
+            'Wkręcone Śruby',
+            'Bankster Fletnowo',
+            'Wkręcone Śruby : Bankster Fletnowo'
+        ],
+        [' ', 'Bankster Fletnowo', 'Bankster Fletnowo'],
+        ['Wkręcone Śruby', '', 'Wkręcone Śruby'],
+        ['', '', '']
+    ])(
+        'Should format "%s" and "%s" as "%s"',
+        (homeTeamName, awayTeamName, label) => {
+            expect(formatMatchupLabel({ homeTeamName, awayTeamName })).toBe(
+                label
+            );
+        }
+    );
+});
+
 describe('formatSetPlaysComment', () => {
+    test('Should keep selected plays visible when rider names cannot be resolved', () => {
+        const descriptions = formatSetPlaysComment({
+            roles: {
+                p: 'three',
+                pn: { playerId: 'missing', isDisabled: false },
+                kb: 'two'
+            },
+            players: [
+                ...players,
+                { playerId: 'blank', extraligaPlayerName: ' ' }
+            ],
+            setPlays: [
+                {
+                    name: 'Gwarancja startów',
+                    type: SetPlayEnumType.GwarancjaStartow,
+                    userData: { playerId: 'blank' }
+                },
+                {
+                    name: 'Awatar',
+                    type: SetPlayEnumType.Awatar,
+                    userData: {
+                        playerId: 'market',
+                        replacedPlayerId: 'missing'
+                    }
+                },
+                {
+                    name: 'Spartacus',
+                    type: SetPlayEnumType.Spartacus,
+                    userData: {
+                        ownPlayerId: 'one',
+                        opponentPlayerId: 'missing'
+                    }
+                },
+                {
+                    name: 'Brudna Pała',
+                    type: SetPlayEnumType.BrudnaPala,
+                    userData: {
+                        leaderIdList: ['one', 'missing', 'two', 'opponent']
+                    }
+                },
+                {
+                    name: 'Taktyczna',
+                    type: SetPlayEnumType.Taktyczna,
+                    userData: null
+                },
+                {
+                    name: 'Brudna Pała',
+                    type: SetPlayEnumType.BrudnaPala,
+                    userData: {
+                        leaderIdList: ['missing', 'blank', 'unknown', 'absent']
+                    }
+                }
+            ]
+        });
+
+        expect(descriptions).toBe(
+            'KB - Andrzej Lebiediew; P - Robert Lambert; GS; Awatar; Spartacus; Brudna Pała: Bartosz Zmarzlik, Andrzej Lebiediew, Jan Kvěch Nowak; Taktyczna; Brudna Pała'
+        );
+    });
+
     test('Should format roles and selected player details in saved order without merging duplicate selected set plays', () => {
         const descriptions = formatSetPlaysComment({
             roles: { p: 'three', pn: { playerId: 'one', isDisabled: false }, kb: 'two' },
@@ -102,7 +182,7 @@ describe('formatSetPlaysComment', () => {
         });
 
         expect(descriptions).toBe(
-            'PN - Bartosz Zmarzlik, KB - Andrzej Lebiediew, P - Robert Lambert, GS: Mathias Pollestad, Rezerwa: Mathias Pollestad, Rezerwa Giełda: Kevin Małkiewicz, Ryszard Kowalski: Bartosz Zmarzlik, NCD: Bartosz Zmarzlik, NCD6: Andrzej Lebiediew, Awatar: Kevin Małkiewicz za Robert Lambert, Spartacus: Bartosz Zmarzlik vs Jan Kvěch Nowak, Brudna Pała: Bartosz Zmarzlik, Robert Lambert, Andrzej Lebiediew, Jan Kvěch Nowak, Typer: Bartosz Zmarzlik 6/8, KFN: 0–12, GS: Mathias Pollestad'
+            'PN - Bartosz Zmarzlik; KB - Andrzej Lebiediew; P - Robert Lambert; GS: Mathias Pollestad; Rezerwa: Mathias Pollestad; Rezerwa Giełda: Kevin Małkiewicz; Ryszard Kowalski: Bartosz Zmarzlik; NCD: Bartosz Zmarzlik; NCD6: Andrzej Lebiediew; Awatar: Kevin Małkiewicz za Robert Lambert; Spartacus: Bartosz Zmarzlik vs Jan Kvěch Nowak; Brudna Pała: Bartosz Zmarzlik, Robert Lambert, Andrzej Lebiediew, Jan Kvěch Nowak; Typer: Bartosz Zmarzlik 6/8; KFN: 0–12; GS: Mathias Pollestad'
         );
     });
 
@@ -141,7 +221,7 @@ describe('formatSetPlaysComment', () => {
         });
 
         expect(descriptions).toBe(
-            'Remis:, MKC:, Muchomor:, Pijany Cieślak:, Paulo Sousa:, Taktyczna:'
+            'Remis; MKC; Muchomor; Pijany Cieślak; Paulo Sousa; Taktyczna'
         );
     });
 
@@ -154,7 +234,7 @@ describe('formatSetPlaysComment', () => {
                 setPlays: []
             })
         ).toBe(
-            'PN - Bartosz Zmarzlik, KB - Andrzej Lebiediew, P - Robert Lambert'
+            'PN - Bartosz Zmarzlik; KB - Andrzej Lebiediew; P - Robert Lambert'
         );
     });
 });

@@ -1,12 +1,19 @@
 import type { MatchScoreDetailsProps } from '@/components/match-score-details/match-score-details.types';
 
 import { Breadcrumbs } from '@/components/breadcrumbs';
-import { MATCH_SCORE_BREADCRUMB_LABEL } from '@/components/match-score-details/match-score-details.constants';
+import { MatchLoadingLabel } from '@/components/match-loading-label';
 import { PageHeading } from '@/components/page-heading';
-import { Skeleton } from '@/components/ui/skeleton';
+import { MATCHUP_FALLBACK_LABEL } from '@/utils/utils.constants';
 
 export default function MatchScoreDetails(props: MatchScoreDetailsProps) {
-    const { roundLabel, roundHref, matchup, children, loading = false } = props;
+    const { roundLabel, roundHref, matchup, children, loadingMatchHref } =
+        props;
+    const breadcrumbLabel = loadingMatchHref ? (
+        <MatchLoadingLabel href={loadingMatchHref} />
+    ) : (
+        matchup || MATCHUP_FALLBACK_LABEL
+    );
+    const showDetails = Boolean(matchup || loadingMatchHref || children);
     const headingClassName =
         'max-w-full self-center rounded-xl bg-panel-surface px-8 py-2 text-center text-base leading-6 wrap-anywhere sm:text-base';
 
@@ -15,12 +22,12 @@ export default function MatchScoreDetails(props: MatchScoreDetailsProps) {
             <Breadcrumbs
                 items={[
                     { label: roundLabel, href: roundHref },
-                    { label: matchup ?? MATCH_SCORE_BREADCRUMB_LABEL }
+                    { label: breadcrumbLabel }
                 ]}
             />
-            {(matchup || loading) && (
+            {showDetails && (
                 <div
-                    aria-hidden={loading || undefined}
+                    aria-hidden={loadingMatchHref ? true : undefined}
                     className="flex min-w-0 flex-col gap-6 lg:gap-8"
                 >
                     {matchup ? (
@@ -28,9 +35,12 @@ export default function MatchScoreDetails(props: MatchScoreDetailsProps) {
                             {matchup}
                         </PageHeading>
                     ) : (
-                        <div className={headingClassName}>
-                            <Skeleton className="h-6 w-56 max-w-full" />
-                        </div>
+                        loadingMatchHref && (
+                            <MatchLoadingLabel
+                                href={loadingMatchHref}
+                                headingClassName={headingClassName}
+                            />
+                        )
                     )}
                     <div className="grid min-w-0 gap-3 lg:grid-cols-2 lg:gap-6">
                         {children}

@@ -538,7 +538,7 @@ describe('Test ScoreDetailsPlayoffModel methods and static functions', () => {
             expect(result.teamTwo.setPlays).toEqual([]);
             expect(result.teamOne).toHaveProperty(
                 'setPlayDescriptions',
-                'PN - Playoff Player One, KB - Playoff Player Two, P - Playoff Player Three'
+                'PN - Playoff Player One; KB - Playoff Player Two; P - Playoff Player Three'
             );
 
             expect(result.teamOne.players).toHaveLength(2);
@@ -750,7 +750,7 @@ describe('Test ScoreDetailsPlayoffModel methods and static functions', () => {
                 ])
             );
             expect(result.teamOne.setPlayDescriptions).toBe(
-                'PN - Player One, KB - Player Two, P - Player Three, NCD: Player One, Rezerwa Giełda: Reserve Rider, Spartacus: Player One vs Opponent Rider'
+                'PN - Player One; KB - Player Two; P - Player Three; NCD: Player One; Rezerwa Giełda: Reserve Rider; Spartacus: Player One vs Opponent Rider'
             );
             expect(result.teamTwo).toMatchObject({
                 roles: null,
@@ -821,7 +821,7 @@ describe('Test ScoreDetailsPlayoffModel methods and static functions', () => {
             });
             expect(result.teamTwo.setPlays).toEqual([]);
             expect(result.teamTwo.setPlayDescriptions).toBe(
-                'PN - Player One, KB - Player Two, P - Player Three'
+                'PN - Player One; KB - Player Two; P - Player Three'
             );
         });
     });
@@ -1002,10 +1002,10 @@ describe('Test ScoreDetailsPlayoffModel methods and static functions', () => {
             const [scoreDetails] = result;
 
             expect(scoreDetails.teamOne.setPlays).toBe(
-                'PN - Playoff Player One, KB - Playoff Player Two, P - Playoff Player Three'
+                'PN - Playoff Player One; KB - Playoff Player Two; P - Playoff Player Three'
             );
             expect(scoreDetails.teamTwo.setPlays).toBe(
-                'PN - Playoff Player Six, KB - Playoff Player Seven, P - Playoff Player Eight'
+                'PN - Playoff Player Six; KB - Playoff Player Seven; P - Playoff Player Eight'
             );
 
             expect(scoreDetails.teamOne.trainer?.heatOne).toBe(1);

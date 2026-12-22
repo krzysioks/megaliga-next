@@ -10,16 +10,8 @@ import MatchScoreDetailsSkeleton from '@/components/match-score-details/match-sc
 export default function MatchScoreDetailsSuspense(
     props: MatchScoreDetailsRequestProps
 ) {
-    const { roundLabel, roundHref } = props;
     return (
-        <Suspense
-            fallback={
-                <MatchScoreDetailsSkeleton
-                    roundLabel={roundLabel}
-                    roundHref={roundHref}
-                />
-            }
-        >
+        <Suspense fallback={<MatchScoreDetailsSkeleton {...props} />}>
             <MatchScoreDetailsDataFetcher {...props} />
         </Suspense>
     );

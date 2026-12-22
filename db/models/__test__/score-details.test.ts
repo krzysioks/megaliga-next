@@ -555,10 +555,10 @@ describe('Test ScoreDetailsModel methods and static functions', () => {
                 }
             ]);
             expect(result.teamOne.setPlayDescriptions).toBe(
-                'PN - Player One, KB - Player Two, P - Player Three, GS: Player One, Spartacus: Player Two vs Player Six, NCD: Player Three, NCD6: Player Four, Awatar: Player Six za Player Five, GS: Player Five'
+                'PN - Player One; KB - Player Two; P - Player Three; GS: Player One; Spartacus: Player Two vs Player Six; NCD: Player Three; NCD6: Player Four; Awatar: Player Six za Player Five; GS: Player Five'
             );
             expect(result.teamTwo.setPlayDescriptions).toBe(
-                'PN - Player Six, KB - Player Seven, P - Player Eight, Muchomor:'
+                'PN - Player Six; KB - Player Seven; P - Player Eight; Muchomor'
             );
 
             expect(result.teamOne.players).toHaveLength(2);
@@ -668,7 +668,7 @@ describe('Test ScoreDetailsModel methods and static functions', () => {
                     }
                 ]),
                 setPlayDescriptions:
-                    'PN - Player One, KB - Player Two, P - Player Three'
+                    'PN - Player One; KB - Player Two; P - Player Three'
             });
         });
     });
@@ -896,10 +896,10 @@ describe('Test ScoreDetailsModel methods and static functions', () => {
             const [scoreDetails] = result;
 
             expect(scoreDetails.teamOne.setPlays).toBe(
-                'PN - Player One, KB - Player Two, P - Player Three, GS: Player One, Muchomor:, GS: Player Five'
+                'PN - Player One; KB - Player Two; P - Player Three; GS: Player One; Muchomor; GS: Player Five'
             );
             expect(scoreDetails.teamTwo.setPlays).toBe(
-                'PN - Player Six, KB - Player Seven, P - Player Eight, MKC:, NCD: Player Seven, NCD6: Player Eight'
+                'PN - Player Six; KB - Player Seven; P - Player Eight; MKC; NCD: Player Seven; NCD6: Player Eight'
             );
             const liveScoreDetails =
                 await ScoreDetailsModel.getScoreDetailsByScheduleAndRoundId(
@@ -992,7 +992,7 @@ describe('Test ScoreDetailsModel methods and static functions', () => {
                 await ScoreDetailsModel.getScoreDetailsForHistory();
             expect(result.teamOne.setPlays).toBe('');
             expect(result.teamTwo.setPlays).toBe(
-                'PN - Player One, KB - Player Two, P - Player Three'
+                'PN - Player One; KB - Player Two; P - Player Three'
             );
         });
 

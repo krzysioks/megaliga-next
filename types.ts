@@ -21,6 +21,10 @@ export interface ResultsPageProps {
     params: Promise<ResultsRoundParamsType>;
 }
 
+export interface ResultsRoundLayoutProps {
+    readonly children: ReactNode;
+}
+
 export interface ResultsMatchPageProps {
-    params: Promise<ResultsRoundParamsType & { matchId: string }>;
+    params: Promise<ResultsRoundParamsType & { matchKey: string }>;
 }

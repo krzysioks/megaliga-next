@@ -5,6 +5,7 @@ import type { RoundResultsProps } from '@/components/round-results/round-results
 import { CmsBlocks } from '@/components/cms-blocks';
 import { ContentPanel } from '@/components/content-panel';
 import { MatchResults } from '@/components/match-results';
+import { getMatchRouteKeys } from '@/utils/results.utils';
 
 export default function RoundResults(props: RoundResultsProps) {
     const { scheduleBlocks, matches, label, roundHref } = props;
@@ -12,8 +13,9 @@ export default function RoundResults(props: RoundResultsProps) {
         return null;
     }
 
-    const linkedMatches = matches.map(match => {
-        return { ...match, href: `${roundHref}/mecz/${match.id}` };
+    const routeKeys = getMatchRouteKeys(matches);
+    const linkedMatches = matches.map((match, index) => {
+        return { ...match, href: `${roundHref}/mecz/${routeKeys[index]}` };
     });
 
     return (

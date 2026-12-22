@@ -18,7 +18,7 @@ export default function Breadcrumbs(props: BreadcrumbsProps) {
 
                     return (
                         <li
-                            key={item.href ?? item.label}
+                            key={item.href ?? index}
                             aria-current={isCurrent ? 'page' : undefined}
                             className="flex min-w-0 items-center gap-2 wrap-anywhere"
                         >

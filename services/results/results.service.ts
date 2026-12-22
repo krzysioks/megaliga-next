@@ -1,6 +1,7 @@
 import 'server-only';
 
 import type {
+    RoundMatchSlugParamsType,
     RoundResultsMatchType,
     RoundResultsParamsType,
     RoundResultsType
@@ -16,6 +17,7 @@ import SchedulePlayoffModel from '@/db/models/games/schedule-playoff';
 import LigueGroupsModel from '@/db/models/ligue-groups';
 import { CACHE_TAGS } from '@/services/cache/cache.constants';
 import { isRoundPublished } from '@/services/services.utils';
+import { getMatchRouteKeys } from '@/utils/results.utils';
 
 const dbClient = new DBClient();
 
@@ -119,4 +121,21 @@ export async function getRoundResults(
         })
     ]);
     return { cmsContent, matches };
+}
+
+export async function getRoundMatchIdBySlug(
+    params: RoundMatchSlugParamsType
+): Promise<string | null | undefined> {
+    try {
+        const matches = await getCachedRoundMatches({
+            seasonStage: params.seasonStage,
+            roundNumber: params.roundNumber
+        });
+        const routeKeys = getMatchRouteKeys(matches);
+
+        return matches[routeKeys.indexOf(params.slug)]?.id ?? null;
+    } catch (error) {
+        console.error('Error fetching round matches:', error);
+        return undefined;
+    }
 }

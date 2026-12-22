@@ -1,4 +1,4 @@
-import type { MatchScoreRoundProps } from '@/components/match-score-details/match-score-details.types';
+import type { MatchScoreDetailsRequestProps } from '@/components/match-score-details/match-score-details.types';
 import type { MatchScoreHeatKeyType } from '@/components/match-score-team/match-score-team.types';
 import type { ReactNode } from 'react';
 
@@ -10,8 +10,10 @@ import {
     STARTING_LINEUP_PLAYER_COUNT
 } from '@/db/db.constants';
 
-export default function MatchScoreDetailsSkeleton(props: MatchScoreRoundProps) {
-    const { roundLabel, roundHref } = props;
+export default function MatchScoreDetailsSkeleton(
+    props: MatchScoreDetailsRequestProps
+) {
+    const { roundLabel, roundHref, matchKey } = props;
     const score = <Skeleton className="mx-auto h-3 w-3" />;
     const heatCells = Object.fromEntries(
         CALCULATION_HEAT_KEYS.map(key => [key, score])
@@ -31,7 +33,7 @@ export default function MatchScoreDetailsSkeleton(props: MatchScoreRoundProps) {
         <MatchScoreDetails
             roundLabel={roundLabel}
             roundHref={roundHref}
-            loading
+            loadingMatchHref={`${roundHref}/mecz/${matchKey}`}
         >
             <MatchScoreTeam side="home" rows={rows} loading />
             <MatchScoreTeam side="away" rows={rows} loading />

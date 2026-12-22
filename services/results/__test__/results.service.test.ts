@@ -7,7 +7,7 @@ import SchedulePlayoffModel from '@/db/models/games/schedule-playoff';
 import LigueGroupsModel from '@/db/models/ligue-groups';
 import SeasonOpsModel from '@/db/models/season-ops';
 import UserModel from '@/db/models/user';
-import { getRoundResults } from '@/services/results';
+import { getRoundMatchIdBySlug, getRoundResults } from '@/services/results';
 
 jest.mock('next/cache', () => ({ cacheLife: jest.fn(), cacheTag: jest.fn() }));
 
@@ -96,6 +96,64 @@ afterEach(() => {
 afterAll(async () => {
     await clearFixtures();
     await mongoose.disconnect();
+});
+
+describe('getRoundMatchIdBySlug', () => {
+    test('Should report an unavailable match lookup on a database read error', async () => {
+        const error = new Error('Temporary error reading playoff matches');
+        jest.spyOn(SchedulePlayoffModel, 'getScheduleByRound').mockRejectedValueOnce(
+            error
+        );
+
+        await expect(
+            getRoundMatchIdBySlug({
+                ...playoffRound,
+                slug: 'amber-speedway-vs-cobalt-speedway'
+            })
+        ).resolves.toBeUndefined();
+        expect(console.error).toHaveBeenCalledWith(
+            'Error fetching round matches:',
+            error
+        );
+    });
+
+    test('Should reject an ambiguous slug for duplicate matchups in the same round', async () => {
+        const match = await seedPlayoffMatch();
+        await SchedulePlayoffModel.create({
+            userOneId: match.userOneId,
+            userTwoId: match.userTwoId,
+            roundNumber: playoffRound.roundNumber,
+            stage: 'semifinal',
+            userOneSeed: 1,
+            userTwoSeed: 4
+        });
+
+        await expect(
+            getRoundMatchIdBySlug({
+                ...playoffRound,
+                slug: 'amber-speedway-vs-cobalt-speedway'
+            })
+        ).resolves.toBeNull();
+    });
+
+    test('Should resolve a Polish team name slug within its own stage and round', async () => {
+        const match = await seedPlayoffMatch();
+        await UserModel.updateOne(
+            { _id: match.userOneId },
+            { teamName: 'Łódź & Śląsk!' }
+        );
+        const slug = 'lodz-slask-vs-cobalt-speedway';
+
+        await expect(
+            getRoundMatchIdBySlug({ ...megaligaRound, slug })
+        ).resolves.toBeNull();
+        await expect(
+            getRoundMatchIdBySlug({ ...playoffRound, roundNumber: 2, slug })
+        ).resolves.toBeNull();
+        await expect(
+            getRoundMatchIdBySlug({ ...playoffRound, slug })
+        ).resolves.toBe(match.id);
+    });
 });
 
 describe('getRoundResults', () => {

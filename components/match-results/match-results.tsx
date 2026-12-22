@@ -1,7 +1,6 @@
 import type { MatchResultsProps } from '@/components/match-results/match-results.types';
 
-import Link from 'next/link';
-
+import { MatchResultLink } from '@/components/match-result-link';
 import { MATCH_RESULTS_LAYOUT } from '@/components/match-results/match-results.constants';
 import { TeamIdentity } from '@/components/team-identity';
 import {
@@ -13,7 +12,8 @@ import {
     TableHeader,
     TableRow
 } from '@/components/ui/table';
-import { cn } from '@/utils/utils';
+import { cn, formatMatchupLabel } from '@/utils/utils';
+import { MATCHUP_FALLBACK_LABEL } from '@/utils/utils.constants';
 
 export default function MatchResults(props: MatchResultsProps) {
     const { label, matches } = props;
@@ -41,6 +41,10 @@ export default function MatchResults(props: MatchResultsProps) {
                         match.href && 'relative isolate'
                     );
                     const score = `${match.userOneScore ?? '—'} : ${match.userTwoScore ?? '—'}`;
+                    const matchup = formatMatchupLabel({
+                        homeTeamName: match.userOne.teamName,
+                        awayTeamName: match.userTwo.teamName
+                    });
 
                     return (
                         <TableRow key={match.id} className={rowClassName}>
@@ -56,13 +60,13 @@ export default function MatchResults(props: MatchResultsProps) {
                                 className={MATCH_RESULTS_LAYOUT.scoreCell}
                             >
                                 {match.href ? (
-                                    <Link
+                                    <MatchResultLink
                                         href={match.href}
-                                        aria-label={`${match.userOne.teamName} – ${match.userTwo.teamName}, wynik ${score}`}
+                                        matchup={matchup}
+                                        accessibleLabel={`${matchup || MATCHUP_FALLBACK_LABEL}, wynik ${score}`}
                                         className={`${scoreClassName} after:absolute after:inset-0 after:z-10 after:rounded-md focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-ring`}
-                                    >
-                                        {score}
-                                    </Link>
+                                        score={score}
+                                    />
                                 ) : (
                                     <span className={scoreClassName}>
                                         {score}
